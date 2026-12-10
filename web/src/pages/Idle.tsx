@@ -25,7 +25,7 @@ const FLAG: Record<string, { label: string; tone: Tone }> = {
   hedefsiz: { label: "hedefi yok", tone: "crit" },
   "vpc bos": { label: "VPC'de iş yükü yok", tone: "crit" },
   bosta: { label: "boşta", tone: "crit" },
-  atil: { label: "atıl", tone: "warn" },
+  atil: { label: "az kullanılıyor", tone: "warn" },
   "baglanti yok": { label: "bağlantı yok", tone: "warn" },
   "sabit ucret baskin": { label: "sabit ücret baskın", tone: "warn" },
   "0 task": { label: "0 task", tone: "warn" },
@@ -144,7 +144,7 @@ export default function Idle() {
   if (!d.available) {
     return (
       <>
-        <PageHeader eyebrow="Maliyet" title="Atıl kaynaklar" />
+        <PageHeader eyebrow="Maliyet" title="Kaynak denetimi" />
         <Panel className="flex items-start gap-3 border-warn/40 p-4">
           <TriangleAlert size={18} className="mt-0.5 shrink-0 text-warn" />
           <div className="flex flex-col gap-1 text-[14px]">
@@ -173,7 +173,7 @@ export default function Idle() {
 
   return (
     <>
-      <PageHeader eyebrow="Maliyet" title="Atıl kaynaklar"
+      <PageHeader eyebrow="Maliyet" title="Kaynak denetimi"
         actions={<Freshness at={d.fetched_at} busy={q.isFetching}
           onRefresh={() => qc.fetchQuery({ queryKey: ["idle"], queryFn: () => api("/idle?refresh=true") })} />}>
         <p className="max-w-[82ch] text-[15px] text-ink-2">
@@ -338,8 +338,8 @@ export default function Idle() {
               doğrudan söylediği şey.
             </li>
             <li>
-              <b className="font-medium text-ink">Sarı etiketler şüphe.</b> "Atıl" bir makine haftada bir
-              çalışan bir iş olabilir; silmeden önce sahibini bulmak gerekir.
+              <b className="font-medium text-ink">Sarı etiketler şüphe.</b> "Az kullanılıyor" diyen bir
+              makine haftada bir çalışan bir iş olabilir; silmeden önce sahibini bulmak gerekir.
             </li>
             <li>
               <b className="font-medium text-ink">"Ne içeriyor" dökümünü aç.</b> Bir yük dengeleyici

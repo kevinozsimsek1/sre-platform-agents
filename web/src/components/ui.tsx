@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AlertTriangle, Loader2, RefreshCw } from "lucide-react";
 import { ago } from "../lib/format";
 
@@ -56,20 +56,32 @@ export function Info({ title, children, align = "left" }: { title: string; child
 
   const place = useCallback(() => {
     const b = btn.current?.getBoundingClientRect();
-    if (!b) return;
+    const el = box.current;
+    if (!b || !el) return;
     const pad = 12;
     const width = Math.min(360, window.innerWidth - pad * 2);
+    /* Yüksekliği ölçmeden önce genişliği uygula: aksi halde kutu varsayılan
+       genişlikte ölçülür, yukarı açılan kutunun üst kenarı kayar. */
+    el.style.width = `${width}px`;
+    const h = el.offsetHeight;
     let left = align === "right" ? b.right - width : b.left;
     left = Math.min(Math.max(pad, left), window.innerWidth - width - pad);
-    const h = box.current?.offsetHeight ?? 180;
     const below = window.innerHeight - b.bottom;
     const top = below > h + pad ? b.bottom + 6 : Math.max(pad, b.top - h - 6);
-    setPos({ left, top, width });
+    /* Aynı konuma tekrar yazmak ResizeObserver ile gereksiz render döngüsü kurar. */
+    setPos((p) => (p && p.left === left && p.top === top && p.width === width ? p : { left, top, width }));
   }, [align]);
+
+  /* Boyamadan önce yerleştir: kutu bir kare ekran dışında görünüp yerine atlamasın. */
+  useLayoutEffect(() => {
+    if (open) place();
+  }, [open, place]);
 
   useEffect(() => {
     if (!open) return;
-    place();
+    /* İçerik sonradan akarsa (yazı tipi yüklenmesi, satır kaydırma) yeniden ölç. */
+    const ro = new ResizeObserver(() => place());
+    if (box.current) ro.observe(box.current);
     const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(false); };
     const onDown = (e: MouseEvent) => {
       const t = e.target as Node;
@@ -80,6 +92,7 @@ export function Info({ title, children, align = "left" }: { title: string; child
     window.addEventListener("resize", place);
     window.addEventListener("scroll", place, true);
     return () => {
+      ro.disconnect();
       document.removeEventListener("keydown", onKey);
       document.removeEventListener("mousedown", onDown);
       window.removeEventListener("resize", place);
@@ -96,7 +109,8 @@ export function Info({ title, children, align = "left" }: { title: string; child
       </button>
       {open && (
         <div ref={box} role="dialog" aria-label={title}
-          style={{ left: pos?.left ?? -9999, top: pos?.top ?? -9999, width: pos?.width ?? 320 }}
+          style={{ left: pos?.left ?? 0, top: pos?.top ?? 0, width: pos?.width ?? 320,
+                   visibility: pos ? "visible" : "hidden" }}
           className="fixed z-50 flex flex-col gap-2 rounded-lg border border-edge bg-panel p-3.5 text-left font-sans text-[13px] font-normal tracking-normal normal-case shadow-2xl">
           <span className="text-[13px] font-semibold text-ink">{title}</span>
           <span className="leading-relaxed text-ink-2">{children}</span>

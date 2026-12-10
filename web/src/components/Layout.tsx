@@ -20,7 +20,7 @@ const NAV: NavItem[] = [
   { to: "/value", label: "Maliyet ve değer", icon: <Wallet size={16} /> },
   { to: "/query-cost", label: "Sorgu maliyeti", icon: <Coins size={16} /> },
   { to: "/log-cost", label: "Log maliyeti", icon: <ScrollText size={16} /> },
-  { to: "/idle", label: "Atıl kaynaklar", icon: <Trash2 size={16} /> },
+  { to: "/idle", label: "Kaynak denetimi", icon: <Trash2 size={16} /> },
   { to: "/architecture", label: "Sinyal haritası", icon: <Workflow size={16} /> },
 ];
 
