@@ -8,7 +8,6 @@ Prod'daki alertleri, olayları, deploy'ları, SLO'ları, maliyeti ve nöbet yük
 
 | Tarih | Ne değişti |
 |---|---|
-| Aralık 2026 | "Atıl kaynaklar" sayfasının adı **Kaynak denetimi** oldu. Sarı "atıl" etiketi de "az kullanılıyor" diye değişti, çünkü o etiket kesin hüküm değil, şüphe. |
 | Aralık 2026 | Bilgi kutuları açılırken bir an köşede görünüp yerine zıplamıyor, yukarı doğru açılanlar da artık doğru hizalanıyor. |
 | Aralık 2026 | CloudWatch agent'ının sol üstünde portala dönüş oku var. Agent her cevabın altında o cevapta kaç token harcadığını gösteriyor, üzerine gelince girdi, çıktı, düşünme ve kaç LLM çağrısı yapıldığı da çıkıyor. |
 | Kasım 2026 | Kaynak denetimi taraması geldi. Bütün hesaplarda ve bölgelerde boşta duran makine, disk, NAT ve yük dengeleyiciyi ölçerek buluyor. Tutarlar gerçek faturadan hesaplanıyor, bir şeye "kullanılmıyor" demek için metrik şart. |
