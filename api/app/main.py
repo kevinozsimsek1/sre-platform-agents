@@ -11,7 +11,7 @@ from typing import Literal
 from fastapi import APIRouter, BackgroundTasks, Cookie, FastAPI, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
-from . import agents, analysis, audit, awscost, changes, cluster, config, costtasks, fixes, gpu, idle, logcost, querycost, slo, targets, team
+from . import agents, alarmcost, analysis, audit, awscost, changes, cluster, config, costtasks, fixes, gpu, idle, logcost, querycost, slo, targets, team
 from .cache import available, cached, invalidate
 from .grafana import GrafanaError
 
@@ -334,6 +334,20 @@ async def idle_resources(refresh: bool = False) -> dict:
     Günde bir yenilenir; kaynak envanteri bundan daha hızlı değişmiyor.
     """
     return await cached("idle", 24 * 3600, idle.overview, refresh, ok=available)
+
+
+@api.get("/alarm-cost")
+async def alarm_cost(refresh: bool = False, period: str | None = None) -> dict:
+    """Alarmların sabit aylık ücreti ve karşılığı.
+
+    `period` fatura dönemini seçer (ör. 2026-12-01); verilmezse son tam ay kullanılır.
+    Alarm listesi her zaman bugünün gerçeğidir, fatura ise seçilen dönemin — ikisinin
+    farkı yanıtta `drift_*` olarak açıkça durur.
+    """
+    bill = await aws_bill()
+    key = f"alarm-cost:{period or 'last'}"
+    data = await cached(key, 12 * 3600, lambda: alarmcost.overview(bill, period), refresh, ok=available)
+    return {**data, "bill": bill}
 
 
 @api.get("/log-cost")

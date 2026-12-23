@@ -20,6 +20,7 @@ const PAGES: Item[] = [
   { to: "/query-cost", label: "Sorgu maliyeti (CloudWatch, Logs Insights, dashboard)" },
   { to: "/log-cost", label: "Log maliyeti (hangi log grubu ne kadar, saklama süresi)" },
   { to: "/idle", label: "Kaynak denetimi (karşılığı sorgulanan makine, disk, NAT, yük dengeleyici)" },
+  { to: "/alarm-cost", label: "Alarm maliyeti (CloudWatch alarmlarının sabit ücreti ve karşılığı)" },
   { to: "/architecture", label: "Sinyal haritası (mimari, veri nereden geliyor)" },
   { to: "/admin", label: "Yönetim (denetim kaydı, servis hedefleri)" },
 ].map((p) => ({ ...p, group: "Sayfalar", icon: <FileText size={15} />, text: p.label }));
