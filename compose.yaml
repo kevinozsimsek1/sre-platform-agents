@@ -1,0 +1,44 @@
+# Portalı yerelde ayağa kaldırır: nginx + API, tek ağda.
+#
+# Doğrudan `docker compose up` ÇAĞIRMA — .local/ altındaki kimlik dosyaları
+# hazır olmazsa API hiçbir AWS verisi okuyamaz. Bunun yerine:
+#
+#   ./scripts/portal-local.sh up
+#
+# Script Grafana bilgilerini cluster secret'ından çeker, AWS için geçici kimlik
+# üretir, sonra bu dosyayı çağırır.
+name: sre-portal
+
+services:
+  portal-api:
+    build: ./api
+    env_file: [.local/portal.env]
+    environment:
+      # Konteyner SSO yapamaz: token yenilemek ~/.aws'ye yazmak ister ve o dizin
+      # konteynere açılmamalı. Bu yüzden script'in ürettiği geçici anahtarlar
+      # salt-okunur tek dosya olarak veriliyor; AWS_CONFIG_FILE kapatılıyor ki
+      # boto3 profil tanımlarından SSO akışına geri düşmesin.
+      AWS_SHARED_CREDENTIALS_FILE: /aws/credentials
+      AWS_CONFIG_FILE: /dev/null
+    volumes:
+      - ./.local/aws-creds:/aws/credentials:ro
+      - portal-data:/data
+    restart: unless-stopped
+
+  portal-web:
+    build: .
+    depends_on: [portal-api]
+    ports: ["8088:80"]
+    environment:
+      PORTAL_API_UPSTREAM: portal-api:8000
+      # Agent'lar cluster'da. Tünel açmadıysan ölü adrese gider ve /cloudwatch/
+      # ile /eks/ 502 verir — portalın kendisi bundan etkilenmez.
+      # Tünel için: ./scripts/portal-local.sh agents
+      CLOUDWATCH_UPSTREAM: ${CLOUDWATCH_UPSTREAM:-127.0.0.1:9}
+      EKS_UPSTREAM: ${EKS_UPSTREAM:-127.0.0.1:9}
+    restart: unless-stopped
+
+volumes:
+  # Denetim kaydı ve analizler burada; cluster'daki emptyDir'in aksine
+  # yerelde konteyner yeniden kurulsa da kalır.
+  portal-data:

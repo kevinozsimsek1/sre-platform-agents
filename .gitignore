@@ -9,3 +9,5 @@ deploy.env
 *-notlari.md
 api/data/
 *.tsbuildinfo
+# Yerel çalıştırmada üretilen kimlik ve ortam dosyaları
+.local/
