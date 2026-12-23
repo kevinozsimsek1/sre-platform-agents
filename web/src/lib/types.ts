@@ -71,6 +71,8 @@ export type CostRule = {
   metric_queries: number; expands: number; math: number; metric_cost_month: number; uncertain: boolean;
   metrics_per_eval?: number; load_month?: number;
   real_metrics_month: number | null; real_cost_month: number | null;
+  /** Kuralın AWS'ye sorduğu şeyler. Eski API sürümünde yok, o yüzden isteğe bağlı. */
+  queries?: CostQuery[];
   logs: { window_min: number; groups: string[]; overlap: number | null }[];
 };
 export type CostQuery = { kind: "metric" | "logs"; text: string; period_s: number | null; metrics: number | null; expands: boolean; math: boolean; tips: string[] };
@@ -91,7 +93,37 @@ export type CostDashboard = {
   load_month: number; real_metrics_month: number | null; real_cost_month: number | null;
   widgets: CostWidget[];
 };
+export type AlarmRow = {
+  name: string; region: string; klass: string; class_label: string; state: string;
+  period_s: number | null; what: string; threshold: string; actions: number;
+  alarm_transitions: number; state_updates: number;
+  usd_month: number; basis: string; evidence: string; note: string; flags: string[];
+};
+export type AlarmClass = {
+  label: string; usage_type: string; note: string; count: number;
+  unit_usd: number; usd_month: number; bill_usd: number;
+  bill_alarm_months: number; expected_alarm_months: number;
+  per_alarm: boolean; qty_ratio: number | null;
+};
+export type AlarmPeriod = { start: string; end: string; partial: boolean; total: number };
+export type AlarmCost =
+  | { available: false; reason: string; periods?: AlarmPeriod[]; period?: string }
+  | {
+      available: true; fetched_at: number; window_days: number; regions: string[];
+      alarms: AlarmRow[]; classes: Record<string, AlarmClass>;
+      errors: { region: string; reason: string }[];
+      api_calls: number; api_usd: number;
+      period: string | null; elapsed: number; periods?: AlarmPeriod[]; period_partial: boolean;
+      unattributed: { usage_type: string; label: string; bill_usd: number;
+                      bill_alarm_months: number; count: number; qty_ratio: number | null }[];
+      summary: {
+        alarms: number; usd_month: number; billed_usd_month: number; billed_alarm_months: number;
+        drift_usd: number; drift_alarms: number; flagged: number; flagged_usd: number;
+        never_fired: number; no_actions: number; insufficient: number; sub_minute: number;
+      };
+    };
 export type BillItem = { usage_type: string; label: string; what: string; cost: number; quantity: number };
+export type BillMonth = { start: string; end: string; partial: boolean; total: number; items: BillItem[] };
 export type Bill =
   | { available: false; reason: string }
   | {

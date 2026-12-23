@@ -223,11 +223,17 @@ async def _org(org: int) -> dict[str, Any]:
         metric_q = expands = math = 0
         metrics_each = 0
         logs: list[dict[str, Any]] = []
+        # Kuralın AWS'ye ne sorduğu: panellerdekiyle aynı biçimde, fiyatın yanında
+        # görünsün diye. "$63/ay" tek başına ne yapılacağını söylemiyor; namespace,
+        # metrik, boyut ve period görünmeden hangi sorgunun kısılacağı bilinemiyor.
+        queries: list[dict[str, Any]] = []
         for d in r.get("data", []):
             if _ds_type({"uid": d.get("datasourceUid")}, types, by_name) != "cloudwatch":
                 continue
             model = d.get("model") or {}
-            if _kind(model) == "logs":
+            kind = _kind(model)
+            is_metric = kind == "metric" and _is_metric_request(model)
+            if kind == "logs":
                 win = float((d.get("relativeTimeRange") or {}).get("from") or 0)
                 logs.append({"window_min": round(win / 60, 1), "groups": _log_groups(model),
                              "overlap": round(win / every, 1) if every else None})
@@ -238,6 +244,11 @@ async def _org(org: int) -> dict[str, Any]:
                     expands += 1
             else:
                 math += 1
+            queries.append({"kind": kind, "text": _query_text(model), "period_s": _period_s(model),
+                            "metrics": cwmetrics.count_for(model, counts) if is_metric else None,
+                            "expands": is_metric and _expands(model),
+                            "math": kind == "metric" and not _is_metric_request(model),
+                            "tips": _tips(model, every)})
         if not metric_q and not logs:
             continue
         rules.append({
@@ -247,6 +258,7 @@ async def _org(org: int) -> dict[str, Any]:
             "metrics_per_eval": metrics_each,
             "metric_cost_month": round(metrics_each * evals / 1000 * config.CW_METRIC_USD_PER_1K, 2) if metric_q else 0.0,
             "uncertain": bool(expands) or found_interval is None,
+            "queries": queries,
             "logs": logs,
         })
 
