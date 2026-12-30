@@ -12,7 +12,7 @@ from fastapi import APIRouter, BackgroundTasks, Cookie, FastAPI, HTTPException, 
 from pydantic import BaseModel, Field
 
 from . import agents, alarmcost, analysis, audit, awscost, changes, cluster, config, causes, costtasks, evidence, fixes, gpu, idle, logcost, querycost, slo, targets, team
-from .cache import available, cached, invalidate
+from .cache import available, cached, invalidate, peek
 from .grafana import GrafanaError
 
 log = logging.getLogger("portal")
@@ -265,7 +265,7 @@ async def team_work() -> dict:
     try:
         bill = await aws_bill()
         cost = await cached("query-cost", 3600, lambda: querycost.overview(bill), ok=available)
-        tasks = [t for t in costtasks.merge(costtasks.build(cost), await costtasks.state()) if t["assignee"]]
+        tasks = [t for t in costtasks.merge(costtasks.build(cost, await _log_gb()), await costtasks.state()) if t["assignee"]]
     except Exception as exc:  # noqa: BLE001 — maliyet okunamazsa olay işleri yine görünsün
         log.warning("Maliyet görevleri okunamadı: %s", exc)
     return {"fetched_at": m.fetched_at, **team.work(await team.assignments(), m.incidents), "cost_tasks": tasks}
@@ -279,6 +279,19 @@ async def cluster_overview(refresh: bool = False) -> dict:
         raise HTTPException(502, str(e)) from e
 
 
+async def _log_gb() -> dict[str, float] | None:
+    """Log grubu -> aylık alım GB. Yalnız Log maliyeti verisi önbellekte VARSA.
+
+    Bilerek hesaplatmıyoruz: o tarama yüzlerce log grubu için metrik okur ve
+    sorgu maliyeti sayfasını dakikalarca bekletirdi. Veri yoksa Logs Insights
+    tutarları "ölçülemedi" diye çıkar; uydurulmaz.
+    """
+    d = peek("log-cost")
+    if not isinstance(d, dict) or not d.get("available"):
+        return None
+    return {g["name"]: float(g.get("ingest_gb") or 0) for g in (d.get("groups") or []) if g.get("name")}
+
+
 @api.get("/query-cost")
 async def query_cost(refresh: bool = False) -> dict:
     """Gerçek CloudWatch faturası + onu açıklayan Grafana sorgu analizi.
@@ -288,15 +301,17 @@ async def query_cost(refresh: bool = False) -> dict:
     """
     bill = await aws_bill(refresh)
     cost = await cached("query-cost", 3600, lambda: querycost.overview(bill), refresh, ok=available)
-    built = costtasks.build(cost)
+    gb = await _log_gb()
+    built = costtasks.build(cost, gb)
     st = await costtasks.state()
-    return {**cost, "tasks": costtasks.merge(built, st), "savings": costtasks.history(st, built), "team": team.members()}
+    return {**cost, "tasks": costtasks.merge(built, st), "savings": costtasks.history(st, built),
+            "logs_coverage": costtasks.logs_coverage(cost, gb), "team": team.members()}
 
 
 async def _cost_task(tid: str) -> dict:
     bill = await aws_bill()
     cost = await cached("query-cost", 3600, lambda: querycost.overview(bill), ok=available)
-    t = next((x for x in costtasks.build(cost) if x["id"] == tid), None)
+    t = next((x for x in costtasks.build(cost, await _log_gb()) if x["id"] == tid), None)
     if not t:
         raise HTTPException(404, "Görev bulunamadı")
     return t

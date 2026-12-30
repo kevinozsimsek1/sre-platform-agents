@@ -17,16 +17,84 @@ TARGET_REFRESH_S = 60       # hızlı yenilenen dashboard'lar için önerilen s�
 MIN_USD = 0.25              # bu tutarın altında kalan iyileştirme için görev açılmaz
 
 
+MIN_PER_MONTH = 30 * 24 * 60.0   # log hacmi 30 günlük pencereden geliyor
+
+
 def _scan_weight(r: dict) -> float:
-    """Logs Insights kuralının tarama hacmine katkısı: pencere × log grubu × aylık tarama."""
+    """Logs Insights kuralının tarama hacmine katkısı: pencere × log grubu × aylık tarama.
+
+    Yalnız kurallar arası sıralama için; dolar hesabında KULLANILMAZ (bkz. _scan_gb).
+    """
     return sum(l["window_min"] * max(len(l["groups"]), 1) for l in r["logs"]) * r["evals_month"]
 
 
-def build(cost: dict[str, Any]) -> list[dict[str, Any]]:
-    """Sorgu maliyeti analizinden görev listesi üretir (saf fonksiyon)."""
+def _scan_gb(r: dict, log_gb: dict[str, float] | None) -> tuple[float, int]:
+    """Kuralın ayda gerçekten taradığı GB ve hacmi bilinmeyen log grubu sayısı.
+
+    Bir tarama, penceresi kadarlık veriyi okur: grubun aylık hacmi × (pencere ÷ ay).
+    Bunu ``evals_month`` kez yapar. Grubun hacmini bilmiyorsak sayarız ve
+    söyleriz; tahmin etmeyiz.
+    """
+    if not log_gb:
+        return 0.0, sum(len(l["groups"]) for l in r["logs"])
+    gb = 0.0
+    unknown = 0
+    for l in r["logs"]:
+        for g in l["groups"]:
+            v = log_gb.get(g)
+            if v is None:
+                unknown += 1
+            else:
+                gb += v * (l["window_min"] / MIN_PER_MONTH) * r["evals_month"]
+    return gb, unknown
+
+
+def logs_coverage(cost: dict[str, Any], log_gb: dict[str, float] | None) -> dict[str, Any]:
+    """Grafana alert kuralları, Logs Insights faturasının ne kadarını açıklıyor?
+
+    Bu oran yazılmazsa, fatura ile görevlerin toplamı arasındaki fark okuyanı
+    yanıltır: "kalemi kurallara bölelim" hatası tam buradan doğmuştu.
+    """
+    bill = cost.get("bill") or {}
+    sc = (bill.get("scanned") or {}) if bill.get("available") else {}
+    billed_gb = float(sc.get("quantity") or 0)
+    rules = cost.get("log_rules") or []
+    if not log_gb or not billed_gb:
+        return {"measured": False, "rules": len(rules), "billed_gb": billed_gb or None}
+    gb = 0.0
+    unknown = 0
+    for r in rules:
+        g, u = _scan_gb(r, log_gb)
+        gb += g
+        unknown += u
+    return {
+        "measured": True, "rules": len(rules), "rule_gb": round(gb, 1),
+        "billed_gb": round(billed_gb, 1), "share": round(gb / billed_gb, 3),
+        "billed_usd": round(float(sc.get("cost") or 0), 2),
+        "rule_usd": round(gb * (float(sc.get("cost") or 0) / billed_gb), 2),
+        "unknown_groups": unknown,
+    }
+
+
+def build(cost: dict[str, Any], log_gb: dict[str, float] | None = None) -> list[dict[str, Any]]:
+    """Sorgu maliyeti analizinden görev listesi üretir (saf fonksiyon).
+
+    ``log_gb``: log grubu -> aylık alım GB. Logs Insights tutarları buradan ölçülür.
+    Verilmezse tutar iddia edilmez, görev "tutar ölçülemedi" diye çıkar.
+
+    Tutar neden paylaştırmayla değil ölçümle bulunuyor: Logs Insights fatura kalemi
+    hesaptaki BÜTÜN taramayı içerir — konsoldan elle çalıştırılan sorgular, dashboard
+    panelleri, diğer araçlar. Kalemi yalnız Grafana alert kurallarına bölmek, o
+    kuralların taramanın %100'ü olduğunu varsaymak demekti; ölçüm bunun ~%15 olduğunu
+    gösterdi, yani tutarlar ~7 kat şişiyordu. Artık birim fiyat faturadan
+    (tutar ÷ taranan GB), miktar ölçümden geliyor.
+    """
     tasks: list[dict[str, Any]] = []
     bill = cost.get("bill") or {}
-    scanned_cost = float((bill.get("scanned") or {}).get("cost") or 0) if bill.get("available") else 0.0
+    sc = (bill.get("scanned") or {}) if bill.get("available") else {}
+    scanned_cost = float(sc.get("cost") or 0)
+    scanned_qty = float(sc.get("quantity") or 0)
+    usd_per_gb = (scanned_cost / scanned_qty) if scanned_qty else 0.0
     log_rules = cost.get("log_rules") or []
     total_scan = sum(_scan_weight(r) for r in log_rules) or 1.0
 
@@ -37,54 +105,84 @@ def build(cost: dict[str, Any]) -> list[dict[str, Any]]:
             continue
         win = max(l["window_min"] for l in r["logs"])
         groups = max(len(l["groups"]) for l in r["logs"])
-        share = _scan_weight(r) / total_scan
-        now_usd = round(scanned_cost * share, 2)
-        saving = round(now_usd * (1 - 1 / worst), 2) if worst else 0.0
+        every_min = r["every_s"] // 60 or 1
+        gb, unknown = _scan_gb(r, log_gb)
+        measured = bool(log_gb) and unknown == 0 and usd_per_gb > 0
+        now_usd = round(gb * usd_per_gb, 2) if measured else None
+        saving = round(now_usd * (1 - 1 / worst), 2) if measured and worst else None
+        math = [
+            f"taranan hacim = Σ(log grubu aylık GB × pencere ÷ ay) × aylık tarama = {gb:,.1f} GB/ay".replace(",", "."),
+            f"birim fiyat = faturadaki Logs Insights tutarı ÷ taranan GB = ${scanned_cost:,.2f} ÷ {scanned_qty:,.0f} GB = ${usd_per_gb:.5f}/GB".replace(",", "."),
+            f"şu anki tutar = {gb:,.1f} GB × ${usd_per_gb:.5f} = ${now_usd:,.2f}".replace(",", "."),
+            f"kazanç = tutar × (1 − 1 ÷ israf) = ${now_usd:,.2f} × (1 − 1 ÷ {worst:g}) = ${saving:,.2f}".replace(",", ""),
+        ] if measured else [
+            "tutar ölçülemedi: " + ("log grubu hacimleri bilinmiyor (Log maliyeti sayfası henüz çalışmadı)"
+                                    if not log_gb else f"{unknown} log grubunun hacmi bilinmiyor"),
+            "Birim fiyat faturadan gelir ama miktar ölçülemeden tutar yazılmaz.",
+        ]
         tasks.append({
             "id": f"logs-window:{r['org']}:{r['uid']}",
             "kind": "logs_window", "severity": "crit" if worst >= 10 else "warn",
             "title": f"«{r['title'].strip()}» kuralında aynı loglar {worst:g} kez yeniden taranıyor",
-            "fix": f"Sorgu penceresini {win:g} dakikadan {r['every_s'] // 60 or 1} dakikaya indirin; "
-                   f"pencere mutlaka {win:g} dakika kalacaksa değerlendirme aralığını {win:g} dakikaya çıkarın. "
-                   f"İkisi eşitlendiğinde her log bir kez taranır.",
+            "fix": f"Değerlendirme aralığını {every_min} dakikadan {win:g} dakikaya çıkarın: sorgu aynı veriyi görür, "
+                   f"yalnız daha seyrek bakar; tarama {worst:g} kat azalır, karşılığında alarm en geç {win:g} dakika "
+                   f"gecikir. Alternatif, pencereyi {win:g} → {every_min} dakikaya indirmek; bu alarmı hızlı tutar ama "
+                   f"ÖNCE sorguyu okuyun: sorgu {win:g} dakikalık bir aralıkta gruplayıp sayıyorsa "
+                   f"(bin/stats), pencereyi kısaltmak gerçek bir hatayı kaçırabilir.",
             "why": f"Kural her {r['every_s']} saniyede {win:g} dakikalık veriyi {groups} log grubunda yeniden tarıyor; "
                    f"ayda {r['evals_month']:,} tarama yapıyor.".replace(",", "."),
-            "saving_usd": saving, "current_usd": now_usd, "saving_note": f"tarama hacmi {worst:g} kat azalır",
-            "math": [
-                f"tarama ağırlığı = pencere × log grubu × aylık tarama = {win:g} dk × {groups} × {r['evals_month']:,} = {_scan_weight(r):,.0f}".replace(",", "."),
-                f"pay = Logs Insights fatura kalemi × (bu kuralın ağırlığı ÷ toplam ağırlık)",
-                f"     = ${scanned_cost:,.2f} × ({_scan_weight(r):,.0f} ÷ {total_scan:,.0f}) = ${now_usd:,.2f}".replace(",", "."),
-                f"kazanç = pay × (1 − 1 ÷ israf) = ${now_usd:,.2f} × (1 − 1 ÷ {worst:g}) = ${saving:,.2f}",
-            ],
+            "saving_usd": saving, "current_usd": now_usd, "measured": measured,
+            "saving_note": f"tarama hacmi {worst:g} kat azalır",
+            "math": math,
             "where": f"Grafana · alert kuralı · {r['group']}",
             "links": [{"label": "Kuralı aç", "url": f"{config.GRAFANA_URL}/alerting/grafana/{r['uid']}/view?orgId={r['org']}"}],
         })
 
-    # 2) Aynı Logs sorgusunu çalıştıran kural çiftleri (Warning + Critical)
+    # 2) GERÇEKTEN aynı Logs sorgusunu çalıştıran kural çiftleri
+    #
+    # Eskiden anahtar yalnız (org, log grupları, pencere) idi: sorgu metnine hiç bakılmıyordu.
+    # Bu yüzden aynı gruplara aynı pencerede bakan ama FARKLI şey ölçen iki kural
+    # ("giriş hataları" ile "genel başarı oranı" gibi) "birebir kopya" ilan ediliyordu.
+    # Artık sorgu metni de anahtara dahil; metin farklıysa kopya denmez.
+    def _qtext(r: dict) -> tuple:
+        """Kuralın Logs Insights sorgu metinleri, boşluk/büyük-küçük farkı normalize edilmiş.
+
+        Metin ``logs`` girdilerinde değil ``queries`` altında duruyor.
+        """
+        return tuple(sorted(
+            " ".join((q.get("text") or "").split()).lower()
+            for q in (r.get("queries") or []) if q.get("kind") == "logs" and (q.get("text") or "").strip()
+        ))
+
     pairs: dict[tuple, list[dict]] = {}
     for r in log_rules:
-        key = (r["org"], tuple(sorted(g for l in r["logs"] for g in l["groups"])), tuple(l["window_min"] for l in r["logs"]))
-        if key[1]:
-            pairs.setdefault(key, []).append(r)
-    for key, rs in pairs.items():
-        if len(rs) < 2:
+        groups = tuple(sorted(g for l in r["logs"] for g in l["groups"]))
+        if not groups:
             continue
-        extra = sum(_scan_weight(r) for r in rs[1:]) / total_scan
+        pairs.setdefault((r["org"], groups, tuple(l["window_min"] for l in r["logs"]), _qtext(r)), []).append(r)
+    for key, rs in pairs.items():
+        if len(rs) < 2 or not any(t for t in key[3]):
+            continue                      # sorgu metni okunamadıysa kopya iddia etme
+        extra_gb = sum(_scan_gb(r, log_gb)[0] for r in rs[1:])
+        unknown = sum(_scan_gb(r, log_gb)[1] for r in rs[1:])
+        measured = bool(log_gb) and unknown == 0 and usd_per_gb > 0
+        saving = round(extra_gb * usd_per_gb, 2) if measured else None
         tasks.append({
             "id": f"logs-dup:{key[0]}:{'|'.join(sorted(r['uid'] for r in rs))}",
             "kind": "logs_duplicate", "severity": "warn",
             "title": f"{len(rs)} kural birebir aynı log sorgusunu çalıştırıyor",
             "fix": "Tek kurala indirin ve seviyeleri eşikle ayırın (ör. aynı sorgu üzerinde Warning ve Critical için "
                    "farklı eşik). Böylece tarama bir kez yapılır.",
-            "why": "Aynı pencere, aynı log grupları. Karşılaştırmak için ikisini de açıp hangisinin kalacağına karar verin: "
+            "why": "Aynı pencere, aynı log grupları ve aynı sorgu metni. Karşılaştırmak için ikisini de açıp "
+                   "hangisinin kalacağına karar verin: "
                    + ", ".join(f"«{r['title'].strip()}» (her {r['every_s']} sn)" for r in rs),
-            "saving_usd": round(scanned_cost * extra, 2), "current_usd": round(scanned_cost * extra, 2),
+            "saving_usd": saving, "current_usd": saving, "measured": measured,
             "saving_note": f"tarama {len(rs)} kattan 1 kata iner",
             "math": [
-                f"fazladan ağırlık = {len(rs) - 1} kopya kuralın tarama ağırlığı = {sum(_scan_weight(x) for x in rs[1:]):,.0f}".replace(",", "."),
-                f"kazanç = Logs Insights fatura kalemi × (fazladan ağırlık ÷ toplam ağırlık)",
-                f"       = ${scanned_cost:,.2f} × ({sum(_scan_weight(x) for x in rs[1:]):,.0f} ÷ {total_scan:,.0f}) = ${scanned_cost * extra:,.2f}".replace(",", "."),
-            ],
+                f"fazladan taranan hacim = {len(rs) - 1} kopya kuralın taraması = {extra_gb:,.1f} GB/ay".replace(",", "."),
+                f"birim fiyat = ${scanned_cost:,.2f} ÷ {scanned_qty:,.0f} GB = ${usd_per_gb:.5f}/GB".replace(",", "."),
+                f"kazanç = {extra_gb:,.1f} GB × ${usd_per_gb:.5f} = ${saving:,.2f}".replace(",", "."),
+            ] if measured else ["tutar ölçülemedi: log grubu hacimleri bilinmiyor."],
             "where": "Grafana · alert kuralları",
             "links": [{"label": r["title"].strip()[:38] or "Kural", "url": f"{config.GRAFANA_URL}/alerting/grafana/{r['uid']}/view?orgId={r['org']}"} for r in rs],
         })

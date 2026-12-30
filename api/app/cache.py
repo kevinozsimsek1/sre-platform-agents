@@ -50,6 +50,16 @@ def available(value: Any) -> bool:
     return not (isinstance(value, dict) and value.get("available") is False)
 
 
+def peek(key: str) -> Any | None:
+    """Önbellekteki değeri hesaplatmadan verir; yoksa None.
+
+    Pahalı bir toplayıcının verisini ikinci bir sayfada *varsa* kullanmak için.
+    Yoksa çağıran taraf rakam uydurmaz, "ölçülemedi" der.
+    """
+    hit = _store.get(key)
+    return hit[1] if hit else None
+
+
 def cached_at(key: str) -> float | None:
     hit = _store.get(key)
     return hit[0] if hit else None

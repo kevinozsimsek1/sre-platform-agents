@@ -2,7 +2,7 @@ import { useMemo, useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Check, ChevronDown, ChevronRight, Copy, ExternalLink, Lightbulb, Search as SearchIcon, TriangleAlert } from "lucide-react";
 import { api } from "../lib/api";
-import type { BillMonth, CostDashboard, CostQuery, CostRule, CostWidget, QueryCost as QC } from "../lib/types";
+import type { BillMonth, CostDashboard, CostQuery, CostRule, CostWidget, LogsCoverage, QueryCost as QC } from "../lib/types";
 import { fmtDateTime, fmtNum } from "../lib/format";
 import BarChart from "../components/BarChart";
 import CostReport from "../components/CostReport";
@@ -510,8 +510,9 @@ export default function QueryCost() {
                 hint={<span className="inline-flex items-center gap-1.5">{fmtNum(bill.scanned.quantity)} GB tarandı
                   <Info title="Logs Insights taraması">
                     Faturadaki <span className="font-mono">DataScanned-Bytes</span> satırı: log sorgularının taradığı bayt.
-                    Aşağıdaki "Logs Insights kuralları" bölümü bu kalemi açıklıyor; bir kuralın penceresi
-                    değerlendirme aralığından kaç kat uzunsa, aynı loglar o kadar kez yeniden taranır.
+                    Bu kalem hesaptaki <b>bütün</b> taramayı içerir: konsoldan elle çalıştırılan sorgular,
+                    dashboard panelleri ve diğer araçlar da buraya yazılır. Aşağıdaki "Logs Insights kuralları"
+                    bölümü kalemin yalnız bir parçasını açıklar; ne kadarını açıkladığı orada yazılı.
                   </Info></span>} />
             </div>
             <Panel className="flex flex-col gap-2 p-4 text-base">
@@ -628,7 +629,7 @@ export default function QueryCost() {
       </Section>
 
       <span id="loglar" className="scroll-mt-4" aria-hidden />
-      <Section title="Logs Insights kuralları" aside="Faturadaki tarama kalemini bu kurallar üretiyor">
+      <Section title="Logs Insights kuralları" aside={<Coverage c={d.logs_coverage} />}>
         {d.log_rules.length === 0 ? <Empty>Logs Insights kullanan aktif kural yok.</Empty> : (
           <>
             <Panel className="flex items-start gap-3 border-crit/40 p-4">
@@ -697,6 +698,19 @@ export default function QueryCost() {
         )}
       </Section>
     </>
+  );
+}
+
+/** Bu kurallar faturanın ne kadarını açıklıyor? Fark yazılmazsa okuyan "hepsi bu" sanıyor. */
+function Coverage({ c }: { c?: LogsCoverage }) {
+  if (!c) return null;
+  if (!c.measured)
+    return <span className="text-ink-3">Kuralların payı ölçülemedi — Log maliyeti sayfası bir kez açılınca ölçülür</span>;
+  return (
+    <span>
+      Bu {c.rules} kural faturadaki taramanın <b className="font-semibold tabular-nums">%{(c.share * 100).toFixed(0)}</b>'ini
+      açıklıyor <span className="text-ink-3">({fmtNum(c.rule_gb)} / {fmtNum(c.billed_gb)} GB · {usd(c.rule_usd)} / {usd(c.billed_usd)})</span>
+    </span>
   );
 }
 

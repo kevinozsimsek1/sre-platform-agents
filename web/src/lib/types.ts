@@ -159,6 +159,13 @@ export type AlarmCost =
       };
     };
 export type BillItem = { usage_type: string; label: string; what: string; cost: number; quantity: number };
+/** Grafana alert kurallarının Logs Insights faturasındaki payı.
+ *  measured:false iken hiçbir tutar alanı yoktur — ölçülmemiş rakam taşınmaz. */
+export type LogsCoverage =
+  | { measured: false; rules: number; billed_gb: number | null }
+  | { measured: true; rules: number; billed_gb: number; rule_gb: number; share: number;
+      billed_usd: number; rule_usd: number; unknown_groups: number };
+
 export type BillMonth = { start: string; end: string; partial: boolean; total: number; items: BillItem[] };
 export type Bill =
   | { available: false; reason: string }
@@ -199,6 +206,7 @@ export type CostTask = {
 };
 
 export type QueryCost = {
+  logs_coverage?: LogsCoverage;
   fetched_at: number;
   bill: Bill;
   attribution: Attribution;
