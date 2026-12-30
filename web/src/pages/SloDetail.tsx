@@ -45,7 +45,7 @@ function SliChart({ data, k, target, label }: { data: Resp["daily"]; k: "availab
 function LogLink({ href, primary, children }: { href: string; primary?: boolean; children: React.ReactNode }) {
   return (
     <a href={href} target="_blank" rel="noreferrer"
-      className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-[13px] ${primary ? "bg-accent font-medium text-white" : "border border-edge text-ink-2 hover:text-ink"}`}>
+      className={`inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm ${primary ? "bg-accent font-medium text-white" : "border border-edge text-ink-2 hover:text-ink"}`}>
       {children} <ExternalLink size={12} />
     </a>
   );
@@ -68,18 +68,18 @@ export default function SloDetail() {
 
   return (
     <>
-      <Link to="/slo" className="-mb-5 inline-flex w-fit items-center gap-1 text-[13px] text-ink-2 hover:text-ink"><ArrowLeft size={14} /> Servis hedefleri</Link>
+      <Link to="/slo" className="-mb-5 inline-flex w-fit items-center gap-1 text-sm text-ink-2 hover:text-ink"><ArrowLeft size={14} /> Servis hedefleri</Link>
       <PageHeader eyebrow="Servis hedefi" title={service}
-        actions={<a href="#agent" className="inline-flex items-center gap-1.5 rounded-md bg-accent px-2.5 py-1 text-[13px] font-medium text-white"><Sparkles size={13} /> Agent ile araştır</a>}>
+        actions={<a href="#agent" className="inline-flex items-center gap-1.5 rounded-md bg-accent px-2.5 py-1 text-sm font-medium text-white"><Sparkles size={13} /> Agent ile araştır</a>}>
         {s && t && (
           <div className="flex flex-col gap-2">
-            <div className="flex flex-wrap items-center gap-2 text-[14px]">
+            <div className="flex flex-wrap items-center gap-2 text-base">
               <Pill tone={STATUS[s.status].tone}>{STATUS[s.status].label}</Pill>
               <span className="text-ink-2">Hedef:</span> <b className="font-medium"><TargetText t={t} /></b>
               <SourcePill t={t} />
             </div>
-            {t.note && <p className="text-[13.5px] text-ink-2">Gerekçe: {t.note}</p>}
-            {s.explain && s.status !== "low_traffic" && <p className="text-[15px]">{s.explain}</p>}
+            {t.note && <p className="text-base text-ink-2">Gerekçe: {t.note}</p>}
+            {s.explain && s.status !== "low_traffic" && <p className="text-md">{s.explain}</p>}
           </div>
         )}
       </PageHeader>
@@ -91,7 +91,7 @@ export default function SloDetail() {
             hint={`İzin verilen yavaş istek ${fmtNum(s.allowed.slow)}, gerçekleşen ${fmtNum(m.slow)}`} />
           <Stat value={fmtPct(m.availability, 2)} label={`hatasız yanıt · hedef ${fmtPct(t.availability, 1)}`} tone={m.availability < t.availability ? "crit" : "good"}
             hint={`İzin verilen hata ${fmtNum(s.allowed.errors)}, gerçekleşen ${fmtNum(m.errors_5xx)}`} />
-          <Stat value={<span className="text-[15px]"><Trend s={s} big /></span>} label="son hafta, 30 günlük ortalamaya göre" />
+          <Stat value={<span className="text-md"><Trend s={s} big /></span>} label="son hafta, 30 günlük ortalamaya göre" />
         </div>
       )}
 
@@ -109,7 +109,7 @@ export default function SloDetail() {
             <span className="grid size-9 shrink-0 place-items-center rounded-md bg-edge-soft text-ink-2"><FileSearch size={18} /></span>
             <div className="flex flex-col gap-0.5">
               <h3 className="font-semibold">Loglara bak (AWS CloudWatch)</h3>
-              <p className="text-[13px] text-ink-2">
+              <p className="text-sm text-ink-2">
                 Sorgu hazır gelir, açılınca "Run query" demen yeterli. Prod hesabına girmiş olman gerekir. Son 6 saate ayarlı, aralığı konsoldan genişletebilirsin
                 (Logs Insights taranan log miktarına göre küçük bir ücret alır, aralığı gereksiz büyütme).
               </p>
@@ -121,13 +121,13 @@ export default function SloDetail() {
             <LogLink href={d.logs.all}>Tüm loglar</LogLink>
             {d.logs.group_url && <LogLink href={d.logs.group_url}>Log grubu</LogLink>}
           </div>
-          {d.logs.group && <span className="font-mono text-[11.5px] text-ink-3">{d.logs.group}</span>}
+          {d.logs.group && <span className="font-mono text-xs text-ink-3">{d.logs.group}</span>}
         </Panel>
       )}
 
       <Section title="Hangi endpoint'ler yavaş ya da hatalı"
         aside={code ? `Sadece ${code} dönen endpoint'ler, ${code} sayısına göre` : "Önce hata, sonra yavaş istek sayısına göre · p95 son 7 gün"}>
-        <div className="flex flex-wrap items-center gap-2 text-[12.5px] text-ink-2">
+        <div className="flex flex-wrap items-center gap-2 text-sm text-ink-2">
           <span className="text-ink-3">Durum kodu ({d.window_days} gün), basınca süzer:</span>
           {d.codes.filter((c) => c.count > 0).map((c) => {
             const on = code === c.code;
@@ -141,14 +141,14 @@ export default function SloDetail() {
           {code && <button type="button" onClick={() => setCode(null)} className="text-accent hover:underline">Temizle</button>}
         </div>
         <Panel className="overflow-x-auto">
-          <table className="w-full min-w-[820px] text-[13.5px]">
+          <table className="w-full min-w-[820px] text-base">
             <thead><tr><th className={th}>Endpoint</th><th className={thr}>İstek</th>{code ? <th className={thr}>{code}</th> : <th className={thr}>5xx</th>}<th className={thr}>Yavaş</th><th className={thr}>Yavaş oranı</th><th className={thr}>p95</th>{d.logs && <th className={th}>Log</th>}</tr></thead>
             <tbody className="divide-y divide-edge-soft">
               {routes.map((r) => {
                 const slowPct = r.requests ? r.slow / r.requests : 0;
                 return (
                   <tr key={r.route}>
-                    <td className={td + " font-mono text-[12.5px] break-all"}>{r.route}</td>
+                    <td className={td + " font-mono text-sm break-all"}>{r.route}</td>
                     <td className={tdn}>{fmtNum(r.requests)}</td>
                     {code
                       ? <td className={tdn}><span className={codeTone(code) || "text-ink"}>{fmtNum(r.codes?.[code])}</span> <span className="text-ink-3">({fmtPct((r.codes?.[code] ?? 0) / Math.max(r.requests, 1), 1)})</span></td>
@@ -157,7 +157,7 @@ export default function SloDetail() {
                     <td className={tdn}><span className={slowPct > 0.05 ? "text-warn" : ""}>{fmtPct(slowPct, 1)}</span></td>
                     <td className={tdn}><span className={t && (r.p95_s ?? 0) * 1000 > t.latency_ms ? "text-warn" : ""}>{r.p95_s != null ? `${fmtNum(r.p95_s * 1000)} ms` : "—"}</span></td>
                     {d.logs && (
-                      <td className={td + " whitespace-nowrap text-[12.5px]"}>
+                      <td className={td + " whitespace-nowrap text-sm"}>
                         {r.logs && <>
                           <a href={r.errors_5xx || (code && /^[45]/.test(code)) ? r.logs.errors : r.logs.all} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1 text-accent hover:underline">
                             {r.errors_5xx || (code && /^[45]/.test(code)) ? "hatalar" : "loglar"} <ExternalLink size={11} />
@@ -171,7 +171,7 @@ export default function SloDetail() {
               })}
             </tbody>
           </table>
-          {routes.length === 0 && <p className="p-4 text-[13.5px] text-ink-3">Bu kodu dönen endpoint yok.</p>}
+          {routes.length === 0 && <p className="p-4 text-base text-ink-3">Bu kodu dönen endpoint yok.</p>}
         </Panel>
       </Section>
 

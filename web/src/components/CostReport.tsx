@@ -278,28 +278,28 @@ export default function CostReport({ d }: { d: QueryCost }) {
   return (
     <span className="relative inline-flex flex-col items-end gap-0.5">
       <button type="button" onClick={() => setPanel((v) => !v)} aria-expanded={panel}
-        className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-[13px] font-medium text-white">
+        className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-white">
         <FileDown size={13} /> Rapor indir (PDF)
       </button>
       {panel && (
         <span role="dialog" aria-label="Rapor bölümleri"
           className="absolute top-9 right-0 z-30 flex w-[min(20rem,calc(100vw-2.5rem))] flex-col gap-2 rounded-lg border border-edge bg-panel p-3 text-left shadow-xl">
-          <span className="text-[12.5px] font-semibold">Rapora hangi bölümler girsin?</span>
+          <span className="text-sm font-semibold">Rapora hangi bölümler girsin?</span>
           {SECTIONS.map((x) => (
-            <label key={x.id} className="flex items-center gap-2 text-[13px] text-ink-2">
+            <label key={x.id} className="flex items-center gap-2 text-sm text-ink-2">
               <input type="checkbox" checked={pick.has(x.id)} onChange={() => toggle(x.id)} />
               {x.label}
             </label>
           ))}
           <span className="flex items-center gap-2 pt-1">
             <button type="button" onClick={download} disabled={busy || pick.size === 0}
-              className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-[13px] font-medium text-white disabled:opacity-60">
+              className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60">
               <FileDown size={13} /> {busy ? "Hazırlanıyor" : "İndir"}
             </button>
-            <button type="button" onClick={() => setPick(new Set(SECTIONS.map((y) => y.id)))} className="text-[12.5px] text-accent">Hepsi</button>
-            <button type="button" onClick={() => setPanel(false)} className="ml-auto text-[12.5px] text-ink-3">Kapat</button>
+            <button type="button" onClick={() => setPick(new Set(SECTIONS.map((y) => y.id)))} className="text-sm text-accent">Hepsi</button>
+            <button type="button" onClick={() => setPanel(false)} className="ml-auto text-sm text-ink-3">Kapat</button>
           </span>
-          {err && <span className="text-[12px] text-crit">{err}</span>}
+          {err && <span className="text-xs text-crit">{err}</span>}
         </span>
       )}
     </span>

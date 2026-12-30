@@ -32,10 +32,10 @@ function VersionChange({ i }: { i: ChangeItem }) {
       {i.kind !== "new" && (
         <>
           <span className="flex min-w-[11rem] flex-col gap-0.5 rounded-md border border-edge-soft bg-canvas px-2.5 py-1.5">
-            <span className="text-[10.5px] font-semibold tracking-wider text-ink-3 uppercase">Önceki</span>
-            <span className="font-mono text-[13px] text-ink-2">{i.prev_version ?? "—"}</span>
+            <span className="text-2xs font-semibold tracking-wider text-ink-3 uppercase">Önceki</span>
+            <span className="font-mono text-sm text-ink-2">{i.prev_version ?? "—"}</span>
             {i.prev_since_ms && (
-              <span className="text-[12.5px] text-ink-2" title={i.prev_since_exact ? fmtDateTime(i.prev_since_ms) : `Bu sürümün başlangıcı görünen aralıktan eski; görünen en eski kaydı ${fmtDateTime(i.prev_since_ms)}`}>
+              <span className="text-sm text-ink-2" title={i.prev_since_exact ? fmtDateTime(i.prev_since_ms) : `Bu sürümün başlangıcı görünen aralıktan eski; görünen en eski kaydı ${fmtDateTime(i.prev_since_ms)}`}>
                 {i.prev_since_exact ? "" : "en az "}{fmtDate(i.prev_since_ms)}'den beri
                 <span className="ml-1.5 font-medium text-ink">{kept(i.t_ms - i.prev_since_ms, !i.prev_since_exact)}</span>
               </span>
@@ -45,11 +45,11 @@ function VersionChange({ i }: { i: ChangeItem }) {
         </>
       )}
       <span className={`flex min-w-[11rem] flex-col gap-0.5 rounded-md border px-2.5 py-1.5 ${rollback ? "border-warn/50 bg-warn-soft" : "border-accent/40 bg-accent-soft"}`}>
-        <span className={`text-[10.5px] font-semibold tracking-wider uppercase ${rollback ? "text-warn" : "text-accent"}`}>
+        <span className={`text-2xs font-semibold tracking-wider uppercase ${rollback ? "text-warn" : "text-accent"}`}>
           {rollback ? "Geri dönülen" : i.kind === "new" ? "İlk sürüm" : "Yeni"}
         </span>
-        <span className="font-mono text-[13px] font-medium text-ink">{i.version ?? "—"}</span>
-        <span className="text-[12.5px] text-ink-2">{fmtDateTime(i.t_ms)}</span>
+        <span className="font-mono text-sm font-medium text-ink">{i.version ?? "—"}</span>
+        <span className="text-sm text-ink-2">{fmtDateTime(i.t_ms)}</span>
       </span>
     </span>
   );
@@ -68,7 +68,7 @@ export default function ChangeBatchCard({ b, showIncidents = true }: { b: Change
       <div className="flex flex-wrap items-center gap-2">
         <span className={`grid size-7 place-items-center rounded-md ${iconTone}`}><Icon size={15} /></span>
         <span className="font-semibold">{fmtDateTime(b.start)}{b.end - b.start > 60_000 && ` – ${fmtTime(b.end)}`}</span>
-        {b.minutes_before != null && <span className="text-[13px] text-ink-2">olaydan {b.minutes_before} dk önce</span>}
+        {b.minutes_before != null && <span className="text-sm text-ink-2">olaydan {b.minutes_before} dk önce</span>}
         {b.mass && <Pill tone="warn">toplu · {b.deployments} deployment</Pill>}
         {rollbacks > 0 && <Pill tone="warn">{rollbacks} geri alma</Pill>}
         {b.releases > 0 && <Pill tone="accent">{b.releases} yeni sürüm</Pill>}
@@ -79,9 +79,9 @@ export default function ChangeBatchCard({ b, showIncidents = true }: { b: Change
 
       <ul className="flex flex-col divide-y divide-edge-soft rounded-md border border-edge-soft">
         {items.map((i) => (
-          <li key={i.namespace + i.deployment + i.t_ms} className="grid gap-2 px-3 py-2.5 text-[14px] sm:grid-cols-[1fr_auto] sm:items-center">
+          <li key={i.namespace + i.deployment + i.t_ms} className="grid gap-2 px-3 py-2.5 text-base sm:grid-cols-[1fr_auto] sm:items-center">
             <span className="min-w-0 truncate"><span className="text-ink-3">{i.namespace}/</span><span className="font-medium">{i.deployment}</span></span>
-            <span className="flex flex-wrap items-center gap-2 font-mono text-[12px] text-ink-2">
+            <span className="flex flex-wrap items-center gap-2 font-mono text-xs text-ink-2">
               {VERSION_KINDS.has(i.kind) ? <VersionChange i={i} /> : (
                 <><span>{i.version ?? "—"}</span><Pill tone={KIND[i.kind].tone}>{KIND[i.kind].label}</Pill></>
               )}
@@ -90,17 +90,17 @@ export default function ChangeBatchCard({ b, showIncidents = true }: { b: Change
         ))}
       </ul>
       {b.items.length > 3 && (
-        <button type="button" onClick={() => setOpen((v) => !v)} className="w-fit text-[12.5px] font-medium text-accent">
+        <button type="button" onClick={() => setOpen((v) => !v)} className="w-fit text-sm font-medium text-accent">
           {open ? "Daha az göster" : `${b.items.length - 3} deployment daha`}
         </button>
       )}
 
       {showIncidents && b.incidents_after && b.incidents_after.length > 0 && (
         <div className="flex flex-col gap-1.5 rounded-md bg-crit-soft/50 px-3 py-2.5">
-          <span className="text-[12.5px] font-medium">Sonraki 60 dakikada başlayan olaylar</span>
+          <span className="text-sm font-medium">Sonraki 60 dakikada başlayan olaylar</span>
           <div className="flex flex-wrap gap-1.5">
             {b.incidents_after.map((i) => (
-              <Link key={i.id} to={`/incidents/${i.id}`} className="rounded border border-edge bg-panel px-2 py-0.5 text-[12px] hover:border-accent">
+              <Link key={i.id} to={`/incidents/${i.id}`} className="rounded border border-edge bg-panel px-2 py-0.5 text-xs hover:border-accent">
                 {fmtTime(i.start)} · {i.rules[0]?.title}{i.rules.length > 1 && ` +${i.rules.length - 1}`}
               </Link>
             ))}

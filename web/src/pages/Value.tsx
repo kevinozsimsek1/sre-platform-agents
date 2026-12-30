@@ -47,7 +47,7 @@ function Heatmap({ heat }: { heat: number[][] }) {
   const max = Math.max(1, ...heat.flat());
   return (
     <div className="overflow-x-auto">
-      <div className="grid min-w-[560px] grid-cols-[34px_repeat(24,1fr)] gap-[3px] text-[10px] text-ink-3">
+      <div className="grid min-w-[560px] grid-cols-[34px_repeat(24,1fr)] gap-[3px] text-2xs text-ink-3">
         <span />
         {Array.from({ length: 24 }, (_, h) => <span key={h} className="text-center font-mono">{h % 3 === 0 ? String(h).padStart(2, "0") : ""}</span>)}
         {heat.map((row, d) => (
@@ -91,7 +91,7 @@ export default function Value() {
     <>
       <PageHeader eyebrow="Operasyonel maliyet" title="Maliyet ve değer"
         actions={<Freshness at={t.fetched_at} busy={q.isFetching} onRefresh={() => qc.fetchQuery({ queryKey: ["value"], queryFn: () => api("/value?refresh=true") })} />}>
-        <p className="max-w-[80ch] text-[15px] text-ink-2">
+        <p className="max-w-[80ch] text-md text-ink-2">
           Altyapı faturası değil, operasyonun maliyeti: alert'lerin nöbetçiden aldığı zaman ve uyku, ve bu portalı çalıştıran GPU'nun gerçek maliyeti.
         </p>
       </PageHeader>
@@ -106,8 +106,8 @@ export default function Value() {
 
         <Panel className="flex flex-col gap-5 p-5">
           <div className="flex flex-col gap-1">
-            <h3 className="text-[16px] font-semibold">Alert'ler ekibin ne kadar zamanını aldı?</h3>
-            <p className="text-[13.5px] text-ink-2">
+            <h3 className="text-lg font-semibold">Alert'ler ekibin ne kadar zamanını aldı?</h3>
+            <p className="text-base text-ink-2">
               İki ayrı şey: olayların gerçekten ne kadar açık kaldığı (ölçülen) ve ekibin bunlara harcadığı emek (tahmin).
               Tahmini, olayın önem derecesine göre ayrı ayrı girebilirsiniz; değerler bu tarayıcıda saklanır.
             </p>
@@ -115,33 +115,33 @@ export default function Value() {
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div className="flex flex-col gap-0.5 rounded-lg bg-canvas p-4">
-              <span className="text-[12px] font-semibold tracking-wider text-ink-3 uppercase">Ölçülen</span>
-              <span className="text-[24px] font-semibold tabular-nums">{T.open_hours.toLocaleString("tr-TR")} saat</span>
-              <span className="text-[13px] text-ink-2">olayların toplam açık kalma süresi, {T.open_hours_offhours.toLocaleString("tr-TR")} saati mesai dışında</span>
+              <span className="text-xs font-semibold tracking-wider text-ink-3 uppercase">Ölçülen</span>
+              <span className="text-xl font-semibold tabular-nums">{T.open_hours.toLocaleString("tr-TR")} saat</span>
+              <span className="text-sm text-ink-2">olayların toplam açık kalma süresi, {T.open_hours_offhours.toLocaleString("tr-TR")} saati mesai dışında</span>
             </div>
             <div className="flex flex-col gap-0.5 rounded-lg bg-canvas p-4">
-              <span className="text-[12px] font-semibold tracking-wider text-ink-3 uppercase">Tahmini emek</span>
-              <span className="text-[24px] font-semibold tabular-nums text-accent">≈ {fmtNum(hours)} saat</span>
-              <span className="text-[13px] text-ink-2">yaklaşık {(hours / 8).toLocaleString("tr-TR", { maximumFractionDigits: 1 })} iş günü (8 saatlik), aşağıdaki tabloya göre</span>
+              <span className="text-xs font-semibold tracking-wider text-ink-3 uppercase">Tahmini emek</span>
+              <span className="text-xl font-semibold tabular-nums text-accent">≈ {fmtNum(hours)} saat</span>
+              <span className="text-sm text-ink-2">yaklaşık {(hours / 8).toLocaleString("tr-TR", { maximumFractionDigits: 1 })} iş günü (8 saatlik), aşağıdaki tabloya göre</span>
             </div>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[620px] text-[13.5px]">
+            <table className="w-full min-w-[620px] text-base">
               <thead><tr>
                 <th className={th}>Olay türü</th><th className={thr}>Olay sayısı</th><th className={thr}>Olay başına emek</th><th className={thr}>Toplam</th><th className={thr}>Bilinen gürültüden</th>
               </tr></thead>
               <tbody className="divide-y divide-edge-soft">
                 {rows.map((r) => (
                   <tr key={r.key}>
-                    <td className={td}><div className="font-medium">{r.label}</div><div className="text-[12px] text-ink-3">{r.hint}</div></td>
+                    <td className={td}><div className="font-medium">{r.label}</div><div className="text-xs text-ink-3">{r.hint}</div></td>
                     <td className={tdn}>{fmtNum(r.incidents)}</td>
                     <td className={td + " text-right"}>
                       <label className="inline-flex items-center gap-1.5">
                         <span className="sr-only">{r.label} için dakika</span>
                         <input id={`effort-${r.key}`} type="number" min={0} max={480} step={5} value={r.min}
                           onChange={(e) => setMin(r.key, Number(e.target.value))}
-                          className="w-20 rounded-md border border-edge bg-canvas px-2 py-1 text-right font-mono text-[13px] tabular-nums" />
+                          className="w-20 rounded-md border border-edge bg-canvas px-2 py-1 text-right font-mono text-sm tabular-nums" />
                         <span className="text-ink-2">dk</span>
                       </label>
                     </td>
@@ -157,10 +157,10 @@ export default function Value() {
             </table>
           </div>
 
-          <p className="text-[13.5px]">
+          <p className="text-base">
             Bilinen sorunlu kurallar düzeltilirse ayda yaklaşık <b className="font-semibold text-good">{fmtNum(avoidHours)} saat</b> geri kazanılır.
           </p>
-          <p className="border-t border-edge-soft pt-3 text-[12.5px] text-ink-3">
+          <p className="border-t border-edge-soft pt-3 text-sm text-ink-3">
             Büyük ekipler bu emeği tahmin etmez, ölçer: nöbet aracı her olay için "kim üstlendi, ne zaman çözdü" bilgisini tutar.
             Alert'ler şu an sadece Google Chat'e gittiği için bu bilgi yok; bir nöbet aracı bağlanırsa bu tablo gerçek ölçümle dolar.
           </p>
@@ -179,7 +179,7 @@ export default function Value() {
 
         <div className="grid gap-4 lg:grid-cols-2">
           <Panel className="overflow-x-auto">
-            <table className="w-full text-[13.5px]">
+            <table className="w-full text-base">
               <thead><tr><th className={th}>Nöbetçiyi en çok uğraştıran kural</th><th className={thr}>Olay</th></tr></thead>
               <tbody className="divide-y divide-edge-soft">
                 {t.sources.map((s) => (
@@ -189,7 +189,7 @@ export default function Value() {
             </table>
           </Panel>
           <Panel className="overflow-x-auto">
-            <table className="w-full text-[13.5px]">
+            <table className="w-full text-base">
               <thead><tr><th className={th}>En yoğun vardiyalar</th><th className={thr}>Olay</th></tr></thead>
               <tbody className="divide-y divide-edge-soft">
                 {t.worst_shifts.map((s) => (
@@ -203,7 +203,7 @@ export default function Value() {
 
       <Section title="Agent altyapısının maliyeti (GPU)">
         {!g.available ? (
-          <Panel className="p-4 text-[14px] text-ink-2">GPU geçmişi okunamadı: {g.reason}. Pod'a AWS okuma yetkisi (IRSA) verildiğinde burada görünür.</Panel>
+          <Panel className="p-4 text-base text-ink-2">GPU geçmişi okunamadı: {g.reason}. Pod'a AWS okuma yetkisi (IRSA) verildiğinde burada görünür.</Panel>
         ) : (
           <>
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -218,7 +218,7 @@ export default function Value() {
               <Stat value={fmtNum(analyses)} label="portalden başlatılan agent araştırması" hint="GPU bunun için değil, agent'lar ve model sürekli ayakta kalsın diye açılıyor" />
               <Stat value={fmtNum(g.failed_launches)} label="başarısız GPU açma denemesi" tone={(g.failed_launches ?? 0) > 20 ? "warn" : undefined} hint="AWS'de o an kapasite yok" />
             </div>
-            <Panel className="flex flex-col gap-2 p-4 text-[14px]">
+            <Panel className="flex flex-col gap-2 p-4 text-base">
               <p>
                 Aynı dönemde nöbetçinin alert'lere harcadığı tahmini <b className="font-semibold">{fmtNum(hours)} saate</b> karşılık GPU <b className="font-semibold">{(g.hours ?? 0).toLocaleString("tr-TR")} saat</b> açık kaldı
                 ve <b className="font-semibold">${(g.cost_usd ?? 0).toLocaleString("tr-TR")}</b> tuttu. Bu iki sayı aynı şeyi ölçmüyor: GPU, portaldeki araştırmalar için değil,
@@ -231,7 +231,7 @@ export default function Value() {
               )}
             </Panel>
             <Panel className="overflow-x-auto">
-              <table className="w-full min-w-[640px] text-[13.5px]">
+              <table className="w-full min-w-[640px] text-base">
                 <thead><tr><th className={th}>Açılış</th><th className={th}>Kapanış</th><th className={th}>Node group</th><th className={thr}>Saat</th><th className={thr}>Maliyet</th></tr></thead>
                 <tbody className="divide-y divide-edge-soft">
                   {(g.sessions ?? []).map((s) => (

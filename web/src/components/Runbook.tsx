@@ -113,27 +113,27 @@ export function RunbookPanel({ d }: { d: RuleDetail }) {
           <h3 className="font-semibold">Runbook</h3>
         </div>
         {!open && (
-          <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1.5 rounded-md border border-edge px-2.5 py-1 text-[13px] text-ink-2 hover:text-ink">
+          <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1.5 rounded-md border border-edge px-2.5 py-1 text-sm text-ink-2 hover:text-ink">
             Runbook yaz
           </button>
         )}
       </div>
       {!open ? (
-        <p className="text-[13.5px] text-ink-2">
+        <p className="text-base text-ink-2">
           Bu alert için adımları yaz, PDF olarak indir. PDF'e kuralın bilgileri, sorgusu ve "nereden bakılır" linkleri de otomatik eklenir.
         </p>
       ) : (
         <div className="flex flex-col gap-2">
           <textarea value={text} onChange={(e) => setText(e.target.value.slice(0, MAX))} rows={9} placeholder={PLACEHOLDER} autoFocus
-            className="w-full rounded-md border border-edge bg-canvas p-3 font-mono text-[13px] leading-relaxed" />
+            className="w-full rounded-md border border-edge bg-canvas p-3 font-mono text-sm leading-relaxed" />
           <div className="flex flex-wrap items-center gap-2">
             <button type="button" onClick={download} disabled={busy || !text.trim()}
-              className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-[13px] font-medium text-white disabled:opacity-50">
+              className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50">
               <Download size={13} /> {busy ? "Hazırlanıyor" : "PDF olarak indir"}
             </button>
-            <button type="button" onClick={() => { setOpen(false); setText(""); }} className="px-2 py-1.5 text-[13px] text-ink-3 hover:text-ink">Kapat</button>
-            <span className="ml-auto text-[12px] text-ink-3">Portal bu metni kaydetmez, sayfadan çıkınca silinir.</span>
-            {err && <span className="w-full text-[13px] text-crit">{err}</span>}
+            <button type="button" onClick={() => { setOpen(false); setText(""); }} className="px-2 py-1.5 text-sm text-ink-3 hover:text-ink">Kapat</button>
+            <span className="ml-auto text-xs text-ink-3">Portal bu metni kaydetmez, sayfadan çıkınca silinir.</span>
+            {err && <span className="w-full text-sm text-crit">{err}</span>}
           </div>
         </div>
       )}

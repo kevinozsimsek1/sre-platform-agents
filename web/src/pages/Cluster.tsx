@@ -40,7 +40,7 @@ function Usage({ v, label }: { v: number | null; label?: string }) {
   if (v == null) return <span className="text-ink-3">—</span>;
   return (
     <div className="flex min-w-28 flex-col gap-1">
-      <span className="font-mono text-[12.5px] tabular-nums">{fmtPct(v, 0)}{label && <span className="text-ink-3"> {label}</span>}</span>
+      <span className="font-mono text-sm tabular-nums">{fmtPct(v, 0)}{label && <span className="text-ink-3"> {label}</span>}</span>
       <Bar value={v} tone={tone(v)} />
     </div>
   );
@@ -64,7 +64,7 @@ export default function Cluster() {
     <>
       <PageHeader eyebrow="Altyapı" title="Cluster durumu"
         actions={<Freshness at={d.fetched_at} busy={q.isFetching} onRefresh={() => qc.fetchQuery({ queryKey: ["cluster"], queryFn: () => api("/cluster?refresh=true") })} />}>
-        <p className="max-w-[78ch] text-[15px] text-ink-2">
+        <p className="max-w-[78ch] text-md text-ink-2">
           Prod EKS'in şu anki hali: sorunlu pod'lar, node doluluğu, eksik replikalar, süresi dolacak sertifikalar ve dolan diskler.
           Alert gelmesini beklemeden ya da kubectl açmadan bakmak için. Her dakika yenilenir.
         </p>
@@ -80,17 +80,17 @@ export default function Cluster() {
       <Section title="Sorunlu pod'lar" aside="Şu an çalışmayanlar ve son 24 saatte restart atanlar">
         {d.pods.length === 0 ? <Empty>Sorunlu pod yok, son 24 saatte restart atan da yok.</Empty> : (
           <Panel className="overflow-x-auto">
-            <table className="w-full min-w-[880px] text-[13.5px]">
+            <table className="w-full min-w-[880px] text-base">
               <thead><tr><th className={th}>Pod</th><th className={th}>Sorun</th><th className={thr}>Restart (24 sa)</th><th className={th}>Bakmak için</th></tr></thead>
               <tbody className="divide-y divide-edge-soft">
                 {d.pods.map((p) => (
                   <tr key={p.namespace + p.pod}>
-                    <td className={td}><div className="font-medium break-all">{p.pod}</div><div className="text-[12px] text-ink-3">{p.namespace}</div></td>
+                    <td className={td}><div className="font-medium break-all">{p.pod}</div><div className="text-xs text-ink-3">{p.namespace}</div></td>
                     <td className={td}>
                       <div className="flex flex-wrap gap-1">
                         {p.problems.map((x, i) => <Pill key={i} tone={(PROBLEM[x.kind] ?? { tone: "warn" as Tone }).tone}>{PROBLEM[x.kind]?.label ?? x.kind}</Pill>)}
                       </div>
-                      {p.problems.some((x) => x.detail) && <div className="mt-1 text-[12px] text-ink-3">{p.problems.map((x) => x.detail).filter(Boolean).join(" · ")}</div>}
+                      {p.problems.some((x) => x.detail) && <div className="mt-1 text-xs text-ink-3">{p.problems.map((x) => x.detail).filter(Boolean).join(" · ")}</div>}
                     </td>
                     <td className={tdn}>{p.restarts_24h || "—"}</td>
                     <td className={td + " w-[420px]"}><Cmd c={p} /></td>
@@ -108,15 +108,15 @@ export default function Cluster() {
             {d.workloads.map((w) => (
               <div key={w.kind + w.namespace + w.name} className="grid gap-2 p-3.5 md:grid-cols-[1fr_420px]">
                 <div>
-                  <div className="flex flex-wrap items-center gap-2"><Pill tone="warn">{w.kind}</Pill><span className="font-medium">{w.name}</span><span className="text-[12px] text-ink-3">{w.namespace}</span></div>
-                  <div className="mt-1 text-[13px] text-ink-2">{w.note ?? `${w.missing} replika hazır değil`}</div>
+                  <div className="flex flex-wrap items-center gap-2"><Pill tone="warn">{w.kind}</Pill><span className="font-medium">{w.name}</span><span className="text-xs text-ink-3">{w.namespace}</span></div>
+                  <div className="mt-1 text-sm text-ink-2">{w.note ?? `${w.missing} replika hazır değil`}</div>
                 </div>
                 <Cmd c={w} />
               </div>
             ))}
             {d.jobs.map((j) => (
               <div key={j.namespace + j.name} className="grid gap-2 p-3.5 md:grid-cols-[1fr_420px]">
-                <div className="flex flex-wrap items-center gap-2"><Pill tone="crit">Job</Pill><span className="font-medium">{j.name}</span><span className="text-[12px] text-ink-3">{j.namespace} · {j.failed} başarısız</span></div>
+                <div className="flex flex-wrap items-center gap-2"><Pill tone="crit">Job</Pill><span className="font-medium">{j.name}</span><span className="text-xs text-ink-3">{j.namespace} · {j.failed} başarısız</span></div>
                 <Cmd c={j} />
               </div>
             ))}
@@ -126,7 +126,7 @@ export default function Cluster() {
 
       <Section title="Node'lar" aside="Kullanılan: gerçek tüketim · Ayrılan: pod'ların istediği (request)">
         <Panel className="overflow-x-auto">
-          <table className="w-full min-w-[900px] text-[13.5px]">
+          <table className="w-full min-w-[900px] text-base">
             <thead><tr>
               <th className={th}>Node</th><th className={th}>Durum</th><th className={th}>CPU kullanılan</th><th className={th}>CPU ayrılan</th>
               <th className={th}>Bellek kullanılan</th><th className={th}>Bellek ayrılan</th><th className={thr}>Pod</th>
@@ -134,7 +134,7 @@ export default function Cluster() {
             <tbody className="divide-y divide-edge-soft">
               {d.nodes.map((n) => (
                 <tr key={n.node}>
-                  <td className={td}><span className="font-mono text-[12.5px]" title={n.node}>{short(n.node)}</span></td>
+                  <td className={td}><span className="font-mono text-sm" title={n.node}>{short(n.node)}</span></td>
                   <td className={td}>
                     <div className="flex flex-wrap gap-1">
                       {n.ready ? <Pill tone="good">hazır</Pill> : <Pill tone="crit">hazır değil</Pill>}
@@ -155,10 +155,10 @@ export default function Cluster() {
 
       <Section title="Namespace bazında ayrılan ve kullanılan kaynak" aside="Kullanım son 30 dakika ortalaması">
         {(noCpuReq.length > 0 || overMem.length > 0) && (
-          <Panel className="flex flex-col gap-1.5 border-warn/40 bg-warn-soft/40 p-4 text-[14px]">
+          <Panel className="flex flex-col gap-1.5 border-warn/40 bg-warn-soft/40 p-4 text-base">
             {noCpuReq.length > 0 && (
               <p><b className="font-semibold">CPU isteği tanımlı değil:</b> {noCpuReq.map((n) => n.namespace).join(", ")}. Bu pod'lar node'a yerleşirken CPU hesaba katılmıyor;
-                yoğunlukta aynı node'daki diğer servisleri yavaşlatabilir. Deployment'lara <code className="font-mono text-[13px]">resources.requests.cpu</code> eklenmeli.</p>
+                yoğunlukta aynı node'daki diğer servisleri yavaşlatabilir. Deployment'lara <code className="font-mono text-sm">resources.requests.cpu</code> eklenmeli.</p>
             )}
             {overMem.length > 0 && (
               <p><b className="font-semibold">Bellek isteğinin üstünde çalışıyor:</b> {overMem.map((n) => `${n.namespace} (${gb(n.mem_used)} / istenen ${gb(n.mem_requested)})`).join(", ")}.
@@ -167,7 +167,7 @@ export default function Cluster() {
           </Panel>
         )}
         <Panel className="overflow-x-auto">
-          <table className="w-full min-w-[760px] text-[13.5px]">
+          <table className="w-full min-w-[760px] text-base">
             <thead><tr><th className={th}>Namespace</th><th className={thr}>CPU kullanılan</th><th className={thr}>CPU ayrılan</th><th className={thr}>Bellek kullanılan</th><th className={thr}>Bellek ayrılan</th></tr></thead>
             <tbody className="divide-y divide-edge-soft">
               {d.namespaces.map((n) => (
@@ -190,7 +190,7 @@ export default function Cluster() {
             <Panel className="divide-y divide-edge-soft">
               {d.certs.map((c) => (
                 <div key={c.namespace + c.name} className="flex items-center gap-3 p-3.5">
-                  <div className="min-w-0 flex-1"><div className="truncate font-medium">{c.name}</div><div className="text-[12px] text-ink-3">{c.namespace}</div></div>
+                  <div className="min-w-0 flex-1"><div className="truncate font-medium">{c.name}</div><div className="text-xs text-ink-3">{c.namespace}</div></div>
                   <Pill tone={c.days < 7 ? "crit" : c.days < 21 ? "warn" : "good"}>{fmtNum(Math.floor(c.days))} gün kaldı</Pill>
                 </div>
               ))}
@@ -202,7 +202,7 @@ export default function Cluster() {
             <Panel className="divide-y divide-edge-soft">
               {d.pvcs.map((p) => (
                 <div key={p.namespace + p.name} className="flex items-center gap-3 p-3.5">
-                  <div className="min-w-0 flex-1"><div className="truncate font-medium">{p.name}</div><div className="text-[12px] text-ink-3">{p.namespace}</div></div>
+                  <div className="min-w-0 flex-1"><div className="truncate font-medium">{p.name}</div><div className="text-xs text-ink-3">{p.namespace}</div></div>
                   <div className="w-36"><Usage v={p.used} label="dolu" /></div>
                 </div>
               ))}

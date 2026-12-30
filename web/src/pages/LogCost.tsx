@@ -55,7 +55,7 @@ function Breakdown({ group, ingest30d, scanRate }: { group: string; ingest30d: n
 
   const seçim = (
     <div className="flex flex-col gap-2">
-      <span className="text-[13px] text-ink-2">
+      <span className="text-sm text-ink-2">
         Hangi aralık taransın? Logs Insights taranan bayt başına ücretli olduğu için seçim sana bırakılıyor;
         aşağıdaki tutarlar grubun gerçek hacminden hesaplanmış <b>tahmini</b> tarama maliyeti.
         Pencere uzadıkça sonuç kesinleşir, maliyet artar.
@@ -65,9 +65,9 @@ function Breakdown({ group, ingest30d, scanRate }: { group: string; ingest30d: n
           const t = tahmin(p.minutes);
           return (
             <button key={p.minutes} type="button" onClick={() => setMinutes(p.minutes)}
-              className={`flex flex-col items-start rounded-md border px-2.5 py-1.5 text-left text-[12.5px] ${minutes === p.minutes ? "border-accent bg-accent-soft text-accent" : "border-edge text-ink-2 hover:border-accent hover:text-ink"}`}>
+              className={`flex flex-col items-start rounded-md border px-2.5 py-1.5 text-left text-sm ${minutes === p.minutes ? "border-accent bg-accent-soft text-accent" : "border-edge text-ink-2 hover:border-accent hover:text-ink"}`}>
               <span className="font-medium">{p.label}</span>
-              <span className="font-mono text-[11.5px] text-ink-3">
+              <span className="font-mono text-xs text-ink-3">
                 ~{t < 0.01 ? "$0,01 altı" : usd(t)}
               </span>
             </button>
@@ -82,7 +82,7 @@ function Breakdown({ group, ingest30d, scanRate }: { group: string; ingest30d: n
     return (
       <div className="flex flex-col gap-2">
         {seçim}
-        <span className="inline-flex items-center gap-2 text-[13px] text-ink-2">
+        <span className="inline-flex items-center gap-2 text-sm text-ink-2">
           <Loader2 size={14} className="animate-spin" />
           {PENCERE.find((p) => p.minutes === minutes)?.label} taranıyor
           {minutes >= 1440 && " — geniş pencerede bu bir iki dakika sürebilir"}
@@ -90,16 +90,16 @@ function Breakdown({ group, ingest30d, scanRate }: { group: string; ingest30d: n
       </div>
     );
   }
-  if (q.error) return <div className="flex flex-col gap-2">{seçim}<span className="text-[13px] text-crit">{(q.error as Error).message}</span></div>;
+  if (q.error) return <div className="flex flex-col gap-2">{seçim}<span className="text-sm text-crit">{(q.error as Error).message}</span></div>;
   const d = q.data!;
-  if (!d.available) return <div className="flex flex-col gap-2">{seçim}<span className="text-[13px] text-crit">{d.reason}</span></div>;
+  if (!d.available) return <div className="flex flex-col gap-2">{seçim}<span className="text-sm text-crit">{d.reason}</span></div>;
   const top = d.parts[0];
   const kat = Math.round(d.scale_factor);
 
   return (
     <div className="flex flex-col gap-3">
       {seçim}
-      <span className="text-[12.5px] text-ink-2">
+      <span className="text-sm text-ink-2">
         {d.full
           ? <>Grubun <b className="font-semibold">tamamı (30 gün)</b> tarandı: {d.sample_mb} MB, {d.streams} akışta. Ölçek yok, rakamlar gerçek.</>
           : <>Son {d.minutes} dakikada {d.sample_mb} MB yazılmış, {d.streams} akışta. Aylığa ölçeklenince {d.projected_month_gb} GB.</>}
@@ -107,13 +107,13 @@ function Breakdown({ group, ingest30d, scanRate }: { group: string; ingest30d: n
           <> <b className="font-semibold">Hacmin %{Math.round(top.share * 100)}'i tek bileşenden geliyor: <span className="font-mono">{top.name}</span>.</b></>
         )}
       </span>
-      <table className="w-full text-[13px]">
+      <table className="w-full text-sm">
         <thead><tr><th className={th}>Bileşen</th><th className={thr}>Pay</th><th className={thr}>Satır</th>
           <th className={thr}>Ölçülen MB</th><th className={thr}>GB / ay</th><th className={thr}>$ / ay</th></tr></thead>
         <tbody className="divide-y divide-edge-soft">
           {d.parts.map((p) => (
             <tr key={p.name}>
-              <td className={td}><span className="font-mono text-[12.5px] break-all">{p.name}</span></td>
+              <td className={td}><span className="font-mono text-sm break-all">{p.name}</span></td>
               <td className={tdn}>%{(p.share * 100).toFixed(1)}</td>
               <td className={tdn}>{fmtNum(p.lines)}</td>
               <td className={tdn}>{p.sample_mb}</td>
@@ -123,13 +123,13 @@ function Breakdown({ group, ingest30d, scanRate }: { group: string; ingest30d: n
           ))}
         </tbody>
       </table>
-      <div className="flex flex-col gap-1 rounded-md bg-edge-soft/60 p-3 text-[12px] text-ink-2">
+      <div className="flex flex-col gap-1 rounded-md bg-edge-soft/60 p-3 text-xs text-ink-2">
         <span className="font-semibold text-ink">Ölçek nasıl yapıldı</span>
         {d.full ? (
           <span>Tam 30 gün tarandığı için ölçek uygulanmadı: "GB / ay" sütunu doğrudan ölçülen hacimdir.</span>
         ) : (
           <>
-            <code className="font-mono text-[12px] break-words">
+            <code className="font-mono text-xs break-words">
               aylık GB = ölçülen bayt × ({fmtNum(AY_DK)} dakika ÷ {fmtNum(d.minutes)} dakika) = ölçülen bayt × {fmtNum(kat)}
             </code>
             <span>
@@ -163,12 +163,12 @@ function Row({ g, max, scanRate }: { g: LogGroupCost; max: number; scanRate: num
         <button type="button" onClick={() => setOpen((v) => !v)}
           className="flex items-start gap-1.5 text-left hover:text-accent">
           {open ? <ChevronDown size={13} className="mt-1 shrink-0" /> : <ChevronRight size={13} className="mt-1 shrink-0" />}
-          <span className="font-mono text-[12.5px] break-all">{g.name}</span>
+          <span className="font-mono text-sm break-all">{g.name}</span>
         </button>
         <span className="flex flex-wrap items-center gap-1.5 pt-1 pl-5">
-          <span className="text-[12px] text-ink-3">{source(g.name)}</span>
+          <span className="text-xs text-ink-3">{source(g.name)}</span>
           {g.flags.map((f) => <Pill key={f} tone={FLAG[f]?.tone ?? "mute"}>{FLAG[f]?.label ?? f}</Pill>)}
-          {!open && <button type="button" onClick={() => setOpen(true)} className="text-[12px] font-medium text-accent">ne içeriyor?</button>}
+          {!open && <button type="button" onClick={() => setOpen(true)} className="text-xs font-medium text-accent">ne içeriyor?</button>}
         </span>
       </td>
       <td className={td}><div className="w-24"><Bar value={g.ingest_gb} max={max} tone={g.total_usd > max * 0.3 ? "crit" : "accent"} /></div></td>
@@ -207,12 +207,12 @@ export default function LogCost() {
         <PageHeader eyebrow="Maliyet" title="Log maliyeti" />
         <Panel className="flex items-start gap-3 border-warn/40 p-4">
           <TriangleAlert size={18} className="mt-0.5 shrink-0 text-warn" />
-          <div className="flex flex-col gap-1 text-[14px]">
+          <div className="flex flex-col gap-1 text-base">
             <b className="font-semibold">Log grupları okunamadı.</b>
             <p className="text-ink-2">{d.reason}</p>
             <p className="text-ink-2">
-              Portala prod hesabında <span className="font-mono text-[12.5px]">logs:DescribeLogGroups</span> ve{" "}
-              <span className="font-mono text-[12.5px]">cloudwatch:GetMetricData</span> okuma yetkisi gerekiyor.
+              Portala prod hesabında <span className="font-mono text-sm">logs:DescribeLogGroups</span> ve{" "}
+              <span className="font-mono text-sm">cloudwatch:GetMetricData</span> okuma yetkisi gerekiyor.
             </p>
           </div>
         </Panel>
@@ -229,7 +229,7 @@ export default function LogCost() {
     <>
       <PageHeader eyebrow="Maliyet" title="Log maliyeti"
         actions={<Freshness at={d.fetched_at} busy={q.isFetching} onRefresh={() => qc.fetchQuery({ queryKey: ["log-cost"], queryFn: () => api("/log-cost?refresh=true") })} />}>
-        <p className="max-w-[82ch] text-[15px] text-ink-2">
+        <p className="max-w-[82ch] text-md text-ink-2">
           CloudWatch faturasının en büyük kalemi log alımı. Burada hangi log grubunun ne kadar ürettiği,
           ne kadar süre saklandığı ve bunun kaça geldiği var — fazlalığı görüp kapatmak için.
         </p>
@@ -260,12 +260,12 @@ export default function LogCost() {
       {groups[0] && groups[0].total_usd > s.ingest_usd * 0.2 && (
         <Panel className="flex items-start gap-3 border-crit/40 p-4">
           <TriangleAlert size={18} className="mt-0.5 shrink-0 text-crit" />
-          <div className="flex flex-col gap-1.5 text-[14px]">
+          <div className="flex flex-col gap-1.5 text-base">
             <b className="font-semibold">
               Tek bir grup log maliyetinin %{Math.round((groups[0].total_usd / Math.max(s.ingest_usd + s.storage_usd, 0.01)) * 100)}'ini oluşturuyor
             </b>
             <p className="text-ink-2">
-              <span className="font-mono text-[13px]">{groups[0].name}</span> — {d.window_days} günde {gb(groups[0].ingest_gb)},{" "}
+              <span className="font-mono text-sm">{groups[0].name}</span> — {d.window_days} günde {gb(groups[0].ingest_gb)},{" "}
               {usd(groups[0].total_usd)}. {source(groups[0].name) === "EKS kontrol düzlemi"
                 ? "EKS kontrol düzlemi loglarıdır: api, audit, authenticator, controllerManager ve scheduler ayrı ayrı açılıp kapatılabilir. En hacimli olan genellikle audit'tir ve çoğu ekip onu sürekli açık tutmaya ihtiyaç duymaz."
                 : "Bu grubun log seviyesi ve gerçekten gerekip gerekmediği gözden geçirilmeli."}
@@ -285,7 +285,7 @@ export default function LogCost() {
           {[["", `Hepsi (${usd(s.ingest_usd + s.storage_usd)})`] as [string, string],
             ...sources.map(([n, v]) => [n, `${n} (${usd(v)})`] as [string, string])].map(([v, label]) => (
             <button key={v || "all"} type="button" onClick={() => { setSrc(v); setAll(false); }}
-              className={`rounded-full border px-3 py-1 text-[13px] ${src === v ? "border-accent bg-accent-soft font-medium text-accent" : "border-edge text-ink-2 hover:text-ink"}`}>
+              className={`rounded-full border px-3 py-1 text-sm ${src === v ? "border-accent bg-accent-soft font-medium text-accent" : "border-edge text-ink-2 hover:text-ink"}`}>
               {label}
             </button>
           ))}
@@ -296,7 +296,7 @@ export default function LogCost() {
         {filtered.length === 0 ? <Empty>Bu kaynakta log grubu yok.</Empty> : (
           <>
             <Panel className="overflow-x-auto">
-              <table className="w-full min-w-[800px] text-[13.5px]">
+              <table className="w-full min-w-[800px] text-base">
                 <thead>
                   <tr>
                     <th className={th}>Log grubu</th>
@@ -321,7 +321,7 @@ export default function LogCost() {
               </table>
             </Panel>
             {filtered.length > shown.length && (
-              <button type="button" onClick={() => setAll(true)} className="w-fit text-[13px] font-medium text-accent">
+              <button type="button" onClick={() => setAll(true)} className="w-fit text-sm font-medium text-accent">
                 {filtered.length - shown.length} grup daha
               </button>
             )}
@@ -330,7 +330,7 @@ export default function LogCost() {
       </Section>
 
       <Section title="Ne yapılabilir">
-        <Panel className="flex flex-col gap-2 p-4 text-[14px]">
+        <Panel className="flex flex-col gap-2 p-4 text-base">
           <ol className="flex list-decimal flex-col gap-2 pl-5 text-ink-2">
             <li>
               <b className="font-medium text-ink">En hacimli gruptan başla.</b> İlk 10 grup toplam alımın
@@ -350,7 +350,7 @@ export default function LogCost() {
               {" "}Süre kısaltmak saklama maliyetini düşürür, alımı etkilemez.
             </li>
           </ol>
-          <p className="text-[13px] text-ink-3">
+          <p className="text-sm text-ink-3">
             Saklama süresini kısaltmak ve log grubu silmek geri alınamaz. Portal bu işlemleri yapmaz, yalnızca gösterir.
           </p>
         </Panel>

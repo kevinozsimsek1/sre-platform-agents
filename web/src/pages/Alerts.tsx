@@ -49,7 +49,7 @@ export default function Alerts() {
         title="Gelen alert'ler"
         actions={<Freshness at={d.fetched_at} onRefresh={refresh} busy={q.isFetching} />}
       >
-        <p className="max-w-[72ch] text-[15px] text-ink-2">
+        <p className="max-w-[72ch] text-md text-ink-2">
           Son {d.window.days} günde Grafana'daki {t.rules} kuralın gerçekte nasıl davrandığı. Bulgular kurallardan otomatik çıkarılır;
           bir kurala tıklayınca tanımı, geçmişi, nereden bakılacağı ve agent ile araştırma seçeneği açılır.
         </p>
@@ -75,22 +75,22 @@ export default function Alerts() {
                 to={`/alerts/${f.rule.org}/${f.rule.uid}`}
                 className="group grid grid-cols-[22px_1fr] gap-x-3 gap-y-1 p-4 hover:bg-edge-soft/50 sm:grid-cols-[26px_1fr_auto]"
               >
-                <span className="pt-0.5 font-mono text-[12.5px] text-ink-3">{i + 1}</span>
+                <span className="pt-0.5 font-mono text-sm text-ink-3">{i + 1}</span>
                 <div className="flex min-w-0 flex-col gap-1.5">
                   <div className="flex flex-wrap items-center gap-2">
                     <Pill tone={LEVEL[f.level].tone}>{FINDING[f.code]?.label ?? f.code}</Pill>
-                    <span className="text-[13px] text-ink-2">{f.rule.title}</span>
+                    <span className="text-sm text-ink-2">{f.rule.title}</span>
                   </div>
-                  <h3 className="text-[15px] font-semibold">{f.title}</h3>
-                  <p className="text-[13.5px] leading-relaxed text-ink-2">{f.detail}</p>
-                  <p className="text-[13.5px] text-ink"><span className="font-medium">Öneri:</span> <span className="text-ink-2">{f.suggestion}</span></p>
+                  <h3 className="text-md font-semibold">{f.title}</h3>
+                  <p className="text-base leading-relaxed text-ink-2">{f.detail}</p>
+                  <p className="text-base text-ink"><span className="font-medium">Öneri:</span> <span className="text-ink-2">{f.suggestion}</span></p>
                 </div>
-                <div className="col-start-2 flex items-center gap-3 font-mono text-[12.5px] text-ink-2 sm:col-start-3 sm:flex-col sm:items-end sm:justify-between">
+                <div className="col-start-2 flex items-center gap-3 font-mono text-sm text-ink-2 sm:col-start-3 sm:flex-col sm:items-end sm:justify-between">
                   <div className="sm:text-right">
-                    {f.impact.errors > 0 && <div><b className="text-[15px] font-medium text-ink">−{fmtNum(f.impact.errors)}</b> hata</div>}
-                    {f.impact.fires > 0 && <div><b className="text-[15px] font-medium text-ink">−{fmtNum(f.impact.fires)}</b> tetiklenme</div>}
+                    {f.impact.errors > 0 && <div><b className="text-md font-medium text-ink">−{fmtNum(f.impact.errors)}</b> hata</div>}
+                    {f.impact.fires > 0 && <div><b className="text-md font-medium text-ink">−{fmtNum(f.impact.fires)}</b> tetiklenme</div>}
                   </div>
-                  <span className="inline-flex items-center gap-1 font-sans text-[12.5px] font-medium text-accent">
+                  <span className="inline-flex items-center gap-1 font-sans text-sm font-medium text-accent">
                     Detay ve inceleme <ArrowRight size={13} className="transition-transform group-hover:translate-x-0.5" />
                   </span>
                 </div>
@@ -105,14 +105,14 @@ export default function Alerts() {
           <Panel className="flex flex-col gap-2 p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-x-3">
               <h3 className="font-semibold">Günlük tetiklenme</h3>
-              <span className="text-[12.5px] text-ink-3">Alerting durumuna geçiş</span>
+              <span className="text-sm text-ink-3">Alerting durumuna geçiş</span>
             </div>
             <BarChart data={d.daily.map((x) => ({ label: fmtDate(x.day), value: x.fires }))} color="var(--color-accent)" unit="tetiklenme" tickEvery={5} height={180} ariaLabel="Günlük tetiklenme" />
           </Panel>
           <Panel className="flex flex-col gap-2 p-4">
             <div className="flex flex-wrap items-baseline justify-between gap-x-3">
               <h3 className="font-semibold">Saate göre</h3>
-              <span className="text-[12.5px] text-ink-3">İstanbul saati</span>
+              <span className="text-sm text-ink-3">İstanbul saati</span>
             </div>
             <BarChart data={d.hours.map((v, h) => ({ label: String(h).padStart(2, "0"), value: v }))} color="var(--color-accent)" unit="tetiklenme" tickEvery={6} height={180} ariaLabel="Saate göre tetiklenme" />
           </Panel>
@@ -120,7 +120,7 @@ export default function Alerts() {
         <Panel className="flex flex-col gap-2 p-4">
           <div className="flex flex-wrap items-baseline justify-between gap-x-3">
             <h3 className="font-semibold">Günlük sorgu hatası</h3>
-            <span className="text-[12.5px] text-ink-3">Kuralın sorgusu çalışamadı (Error)</span>
+            <span className="text-sm text-ink-3">Kuralın sorgusu çalışamadı (Error)</span>
           </div>
           <BarChart data={d.daily.map((x) => ({ label: fmtDate(x.day), value: x.errors }))} color="var(--color-series-2)" unit="hata" tickEvery={5} height={150} ariaLabel="Günlük sorgu hatası" />
         </Panel>
@@ -144,7 +144,7 @@ export default function Alerts() {
           </label>
         </div>
         <Panel className="overflow-x-auto">
-          <table className="w-full min-w-[900px] text-[13.5px]">
+          <table className="w-full min-w-[900px] text-base">
             <thead><tr>
               <th className={th}>Kural</th><th className={th}>Seviye</th><th className={th}>Durum</th>
               <th className={thr}>Tetiklenme</th><th className={thr}>≤10 dk</th><th className={thr}>Ortanca</th><th className={thr}>Hata</th>
@@ -155,7 +155,7 @@ export default function Alerts() {
                 <tr key={r.key} className="cursor-pointer hover:bg-edge-soft/50" onClick={() => nav(`/alerts/${r.org}/${r.uid}`)}>
                   <td className={td}>
                     <Link to={`/alerts/${r.org}/${r.uid}`} className="font-medium hover:text-accent" onClick={(e) => e.stopPropagation()}>{r.title}</Link>
-                    <div className="text-[12px] text-ink-3">{r.folder} · {r.group}{r.org !== 3 && " · Main Org"}</div>
+                    <div className="text-xs text-ink-3">{r.folder} · {r.group}{r.org !== 3 && " · Main Org"}</div>
                   </td>
                   <td className={td}><Severity value={r.severity} /></td>
                   <td className={td}>

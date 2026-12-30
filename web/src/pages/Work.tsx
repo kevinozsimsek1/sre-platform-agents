@@ -23,7 +23,7 @@ function Item({ w }: { w: WorkItem }) {
         <Severity value={w.severity} />
         <span className="min-w-0 truncate font-medium">{w.title}{!!w.more && <span className="text-ink-3"> +{w.more}</span>}</span>
       </div>
-      <div className="flex flex-wrap items-center gap-2 text-[12px] text-ink-3">
+      <div className="flex flex-wrap items-center gap-2 text-xs text-ink-3">
         <State w={w} />
         <span>{fmtDateTime(w.start)} başladı</span>
         <span>· {w.done_at ? `${ago(w.done_at)} tamamlandı` : `${ago(w.at)} atandı`}</span>
@@ -56,12 +56,12 @@ export default function Work() {
   return (
     <>
       <PageHeader eyebrow="Ekip" title="Atanan işler">
-        <p className="max-w-[76ch] text-[15px] text-ink-2">
+        <p className="max-w-[76ch] text-md text-ink-2">
           Kimde hangi iş var, ne bitti. İki tür iş görünür: prod'da başlayan <b className="font-semibold">olaylar</b> ve
           Sorgu maliyeti sayfasından atanan <b className="font-semibold">maliyet görevleri</b>. İş bitince "Tamamlandı" denir.
         </p>
-        <p className="max-w-[76ch] text-[13.5px] text-ink-3">
-          Atamalar pod'un diskinde değil, cluster'daki <span className="font-mono text-[12.5px]">sre-portal-state</span> ConfigMap'inde
+        <p className="max-w-[76ch] text-base text-ink-3">
+          Atamalar pod'un diskinde değil, cluster'daki <span className="font-mono text-sm">sre-portal-state</span> ConfigMap'inde
           saklanır; portal yeniden başlasa da kaybolmaz. Olay atamaları 90, maliyet görevleri 180 gün tutulur.
           Her atama ve tamamlama, kim yaptıysa adıyla denetim kaydına düşer.
         </p>
@@ -71,17 +71,17 @@ export default function Work() {
         {[{ name: "", label: `Herkes (${openTotal + costOpen.length})` },
           ...d.people.map((p) => ({ name: p.name, label: `${p.name} (${p.open.length + costOf(p.name).filter((t) => !t.assignee?.done_at).length})` }))].map((x) => (
           <button key={x.name || "all"} type="button" onClick={() => pick(x.name)}
-            className={`rounded-full border px-3 py-1 text-[13px] ${person === x.name ? "border-accent bg-accent-soft font-medium text-accent" : "border-edge text-ink-2 hover:text-ink"}`}>
+            className={`rounded-full border px-3 py-1 text-sm ${person === x.name ? "border-accent bg-accent-soft font-medium text-accent" : "border-edge text-ink-2 hover:text-ink"}`}>
             {x.label}
           </button>
         ))}
-        <label className="ml-auto flex items-center gap-2 text-[13px] text-ink-2">
+        <label className="ml-auto flex items-center gap-2 text-sm text-ink-2">
           <input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} /> Tamamlananları göster
         </label>
       </div>
 
       {costOpen.length > 0 && (
-        <Panel className="flex flex-wrap items-center gap-x-6 gap-y-2 p-3.5 text-[13.5px]">
+        <Panel className="flex flex-wrap items-center gap-x-6 gap-y-2 p-3.5 text-base">
           <span className="text-ink-2">
             <b className="font-semibold text-ink">{costOpen.length}</b> açık maliyet görevi
             {costSaving > 0 && <> · hesaplanabilen kazanç <b className="font-semibold text-good">${costSaving.toFixed(2)}</b>/ay</>}
@@ -97,7 +97,7 @@ export default function Work() {
               <div key={u.id} className="flex flex-wrap items-center gap-3 p-3.5">
                 <Link to={`/incidents/${u.id}`} className="flex min-w-0 flex-1 flex-col gap-1 hover:text-accent">
                   <div className="flex items-center gap-2"><Severity value={u.severity} /><span className="truncate font-medium">{u.title}{!!u.more && <span className="text-ink-3"> +{u.more}</span>}</span></div>
-                  <span className="text-[12px] text-ink-3">{fmtDateTime(u.start)} başladı · {fmtMin(u.minutes)} sürüyor</span>
+                  <span className="text-xs text-ink-3">{fmtDateTime(u.start)} başladı · {fmtMin(u.minutes)} sürüyor</span>
                 </Link>
                 <AssignPicker iid={u.id} a={null} compact />
               </div>
@@ -110,27 +110,27 @@ export default function Work() {
         {shown.map((p) => (
           <Panel key={p.name} className="flex flex-col">
             <div className="flex items-center justify-between gap-2 border-b border-edge-soft px-4 py-3">
-              <span className="text-[15px] font-semibold">{p.name}</span>
-              <span className="text-[12.5px] text-ink-3">{p.open.length} açık · {p.done_total} tamamlanan</span>
+              <span className="text-md font-semibold">{p.name}</span>
+              <span className="text-sm text-ink-3">{p.open.length} açık · {p.done_total} tamamlanan</span>
             </div>
-            {p.open.length === 0 && costOf(p.name).length === 0 ? <p className="p-4 text-[13.5px] text-ink-3">Üzerinde açık iş yok.</p> : (
+            {p.open.length === 0 && costOf(p.name).length === 0 ? <p className="p-4 text-base text-ink-3">Üzerinde açık iş yok.</p> : (
               <div className="divide-y divide-edge-soft">{p.open.map((w) => <Item key={w.id} w={w} />)}</div>
             )}
             {costOf(p.name).filter((t) => showDone || !t.assignee?.done_at).length > 0 && (
               <>
-                <div className="border-t border-edge-soft px-4 pt-3 text-[11px] font-semibold tracking-wider text-ink-3 uppercase">Maliyet görevleri</div>
+                <div className="border-t border-edge-soft px-4 pt-3 text-2xs font-semibold tracking-wider text-ink-3 uppercase">Maliyet görevleri</div>
                 <div className="divide-y divide-edge-soft">
                   {costOf(p.name).filter((t) => showDone || !t.assignee?.done_at).map((t) => (
                     <div key={t.id} className={`flex items-start gap-3 p-3.5 ${t.assignee?.done_at ? "opacity-70" : ""}`}>
                       <div className="flex min-w-0 flex-1 flex-col gap-1">
                         <span className={`min-w-0 font-medium ${t.assignee?.done_at ? "line-through" : ""}`}>{t.title}</span>
-                        <span className="flex flex-wrap items-center gap-2 text-[12px] text-ink-3">
+                        <span className="flex flex-wrap items-center gap-2 text-xs text-ink-3">
                           {t.assignee?.done_at ? <Pill tone="good">tamamlandı</Pill> : <Pill tone="accent">açık</Pill>}
                           <span>{t.where}</span>
                           {t.saving_usd != null && <span className="font-mono font-medium text-good">${t.saving_usd.toFixed(2)}/ay kazanç</span>}
                         </span>
                       </div>
-                      <Link to="/query-cost" className="shrink-0 text-[12.5px] font-medium text-accent">Aç</Link>
+                      <Link to="/query-cost" className="shrink-0 text-sm font-medium text-accent">Aç</Link>
                     </div>
                   ))}
                 </div>
@@ -138,7 +138,7 @@ export default function Work() {
             )}
             {showDone && p.done.length > 0 && (
               <>
-                <div className="border-t border-edge-soft px-4 pt-3 text-[11px] font-semibold tracking-wider text-ink-3 uppercase">Tamamlananlar</div>
+                <div className="border-t border-edge-soft px-4 pt-3 text-2xs font-semibold tracking-wider text-ink-3 uppercase">Tamamlananlar</div>
                 <div className="divide-y divide-edge-soft opacity-75">{p.done.map((w) => <Item key={w.id} w={w} />)}</div>
               </>
             )}

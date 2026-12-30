@@ -66,10 +66,10 @@ export default function Overview() {
     <>
       <PageHeader eyebrow="Nebim SRE Portal" title="Genel bakış"
         actions={<Freshness at={d.fetched_at} busy={q.isFetching} onRefresh={() => qc.fetchQuery({ queryKey: ["overview"], queryFn: () => api("/overview?refresh=true") })} />}>
-        <p className="max-w-[76ch] text-[15px] text-ink-2">Prod'un şu anki durumu: alarmda olanlar, son 24 saatin olayları, SLO'su risk altındaki servisler ve önce düzeltilmesi gereken alert'ler.</p>
+        <p className="max-w-[76ch] text-md text-ink-2">Prod'un şu anki durumu: alarmda olanlar, son 24 saatin olayları, SLO'su risk altındaki servisler ve önce düzeltilmesi gereken alert'ler.</p>
       </PageHeader>
 
-      <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border px-4 py-3 text-[14.5px] ${calm ? "border-good/30 bg-good-soft/50" : "border-crit/40 bg-crit-soft/60"}`} role="status">
+      <div className={`flex flex-wrap items-center gap-x-3 gap-y-1 rounded-lg border px-4 py-3 text-md ${calm ? "border-good/30 bg-good-soft/50" : "border-crit/40 bg-crit-soft/60"}`} role="status">
         <span className={`size-2.5 shrink-0 rounded-full ${calm ? "bg-good" : "bg-crit motion-safe:animate-pulse"}`} aria-hidden />
         {calm ? (
           <span><b className="font-semibold">Prod sakin.</b> <span className="text-ink-2">Şu an açık olay ve alarmda critical kural yok.</span></span>
@@ -82,7 +82,7 @@ export default function Overview() {
           </span>
         )}
         {unassigned.length > 0 && (
-          <Link to="/work" className="inline-flex items-center gap-1.5 rounded-full bg-crit px-2.5 py-0.5 text-[12.5px] font-semibold text-white">
+          <Link to="/work" className="inline-flex items-center gap-1.5 rounded-full bg-crit px-2.5 py-0.5 text-sm font-semibold text-white">
             {unassigned.length} olay kimsede değil
           </Link>
         )}
@@ -102,7 +102,7 @@ export default function Overview() {
 
       {cs && (
         <Section title="Cluster durumu" aside={<Link to="/cluster" className="text-accent">Ayrıntı</Link>}>
-          <Panel className="flex flex-wrap items-center gap-x-6 gap-y-2 p-4 text-[14px]">
+          <Panel className="flex flex-wrap items-center gap-x-6 gap-y-2 p-4 text-base">
             <span className="inline-flex items-center gap-2">
               <span className={`size-2.5 rounded-full ${cs.nodes_ready === cs.nodes ? "bg-good" : "bg-crit"}`} aria-hidden />
               <b className="font-semibold">{cs.nodes_ready}/{cs.nodes}</b> <span className="text-ink-2">node hazır</span>
@@ -132,7 +132,7 @@ export default function Overview() {
                 <Link key={r.key} to={`/alerts/${r.org}/${r.uid}`} className="flex items-center gap-3 p-3.5 hover:bg-edge-soft/50">
                   <Severity value={r.severity} />
                   <span className="min-w-0 flex-1 truncate font-medium">{r.title}</span>
-                  {r.active > 1 && <span className="text-[12px] text-ink-3">{r.active} seri</span>}
+                  {r.active > 1 && <span className="text-xs text-ink-3">{r.active} seri</span>}
                   <ArrowRight size={14} className="text-ink-3" />
                 </Link>
               ))}
@@ -145,12 +145,12 @@ export default function Overview() {
             <Panel className="divide-y divide-edge-soft">
               {d.incidents_24h.slice(0, 7).map((i) => (
                 <Link key={i.id} to={`/incidents/${i.id}`} className="flex items-center gap-3 p-3.5 hover:bg-edge-soft/50">
-                  <span className="w-28 shrink-0 font-mono text-[12px] text-ink-2">{fmtDateTime(i.start)}</span>
+                  <span className="w-28 shrink-0 font-mono text-xs text-ink-2">{fmtDateTime(i.start)}</span>
                   <span className="min-w-0 flex-1 truncate">{i.rules[0]?.title}{i.rules.length > 1 && <span className="text-ink-3"> +{i.rules.length - 1}</span>}</span>
                   <AssigneeTag a={i.assignee} />
                   {i.ongoing
                     ? <Pill tone="crit">{fmtMin(i.minutes)}'dir açık</Pill>
-                    : <span className="font-mono text-[12px] text-ink-3">{fmtMin(i.minutes)}</span>}
+                    : <span className="font-mono text-xs text-ink-3">{fmtMin(i.minutes)}</span>}
                 </Link>
               ))}
             </Panel>
@@ -168,8 +168,8 @@ export default function Overview() {
                     <span className="truncate font-semibold">{s.service}</span>
                     <Pill tone={s.status === "breached" ? "crit" : "warn"}>{s.status === "breached" ? "hedefin altında" : "sınırda"}</Pill>
                   </div>
-                  <span className="text-[13px] text-ink-2">{s.explain}</span>
-                  <span className="text-[12.5px] text-ink-3">{fmtNum(s.measured?.requests)} istek · hedef %{(s.target.latency_target * 100).toFixed(0)} · {fmtNum(s.target.latency_ms)} ms</span>
+                  <span className="text-sm text-ink-2">{s.explain}</span>
+                  <span className="text-sm text-ink-3">{fmtNum(s.measured?.requests)} istek · hedef %{(s.target.latency_target * 100).toFixed(0)} · {fmtNum(s.target.latency_ms)} ms</span>
                 </Panel>
               </Link>
             ))}
@@ -183,7 +183,7 @@ export default function Overview() {
             <Link key={f.rule.key + f.code} to={`/alerts/${f.rule.org}/${f.rule.uid}`} className="flex flex-col gap-1 p-3.5 hover:bg-edge-soft/50 sm:flex-row sm:items-center sm:gap-3">
               <Pill tone={f.level === "crit" ? "crit" : f.level === "warn" ? "warn" : "mute"}>{FINDING[f.code]?.label ?? f.code}</Pill>
               <span className="min-w-0 flex-1"><span className="font-medium">{f.rule.title}</span><span className="text-ink-2"> · {f.title}</span></span>
-              <span className="shrink-0 font-mono text-[12px] text-ink-3">{f.impact.errors ? `−${fmtNum(f.impact.errors)} hata` : f.impact.fires ? `−${f.impact.fires} tetiklenme` : ""}</span>
+              <span className="shrink-0 font-mono text-xs text-ink-3">{f.impact.errors ? `−${fmtNum(f.impact.errors)} hata` : f.impact.fires ? `−${f.impact.fires} tetiklenme` : ""}</span>
             </Link>
           ))}
         </Panel>
@@ -197,14 +197,14 @@ export default function Overview() {
               <a key={a.id} href={a.href} className="group">
                 <Panel className="flex h-full items-center gap-3 p-4 transition-colors group-hover:border-accent">
                   <span className="grid size-9 place-items-center rounded-md bg-edge-soft text-ink-2"><Bot size={18} /></span>
-                  <div className="flex min-w-0 flex-1 flex-col"><span className="font-semibold">{a.name}</span><span className="text-[12.5px] text-ink-3">Sohbeti aç</span></div>
+                  <div className="flex min-w-0 flex-1 flex-col"><span className="font-semibold">{a.name}</span><span className="text-sm text-ink-3">Sohbeti aç</span></div>
                   <Pill tone={h.tone}>{h.label}</Pill>
                 </Panel>
               </a>
             );
           })}
         </div>
-        <p className="text-[12.5px] text-ink-3">Veri {ago(d.fetched_at)} toplandı.</p>
+        <p className="text-sm text-ink-3">Veri {ago(d.fetched_at)} toplandı.</p>
       </Section>
     </>
   );

@@ -125,11 +125,11 @@ export default function Architecture() {
       <PageHeader eyebrow="Mimari" title="Sinyal haritası"
         actions={
           <button type="button" onClick={() => setStill((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-edge px-2.5 py-1 text-[13px] text-ink-2 hover:text-ink">
+            className="inline-flex items-center gap-1.5 rounded-md border border-edge px-2.5 py-1 text-sm text-ink-2 hover:text-ink">
             {still ? <Play size={13} /> : <Pause size={13} />} {still ? "Akışı başlat" : "Akışı durdur"}
           </button>
         }>
-        <p className="max-w-[80ch] text-[15px] text-ink-2">
+        <p className="max-w-[80ch] text-md text-ink-2">
           Prod'da bir şey olduğunda haberin sana hangi yoldan ulaştığı. Soldaki servislerden çıkan ölçümler ve loglar,
           sağdaki nöbetçiye varana kadar hangi duraklardan geçiyor ve her durakta ne kadar süre saklanıyor.
           Bir kutuya tıkla, altında ayrıntısı açılsın.
@@ -138,7 +138,7 @@ export default function Architecture() {
 
       <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
         {LEGEND.map((l) => (
-          <span key={l.kind} className="inline-flex items-center gap-2 text-[12.5px] text-ink-2">
+          <span key={l.kind} className="inline-flex items-center gap-2 text-sm text-ink-2">
             <svg width="24" height="8" aria-hidden className="shrink-0">
               <line x1="1" y1="4" x2="23" y2="4" strokeWidth="2.5" strokeDasharray="4 4" strokeLinecap="round" className={FLOW[l.kind]} />
             </svg>
@@ -169,7 +169,7 @@ export default function Architecture() {
               {i % 2 === 0 && <rect x={COL[i] - 102} y="44" width="204" height="424" rx="12" className="fill-edge-soft" opacity="0.5" />}
               <rect x={COL[i] - (h.length * 7 + 24) / 2} y="12" width={h.length * 7 + 24} height="21" rx="10.5" className="fill-edge-soft" />
               <text x={COL[i]} y={27} textAnchor="middle"
-                className="fill-ink-3 font-mono text-[10.5px] tracking-[0.13em] uppercase">{h}</text>
+                className="fill-ink-3 font-mono text-2xs tracking-[0.13em] uppercase">{h}</text>
             </g>
           ))}
 
@@ -185,7 +185,7 @@ export default function Architecture() {
                 <path d={d} fill="none" markerEnd={`url(#sig-${e.kind})`}
                   strokeWidth={on ? 3.2 : 2.2} className={`signal-flow ${FLOW[e.kind]} ${on ? "signal-fast" : ""}`} />
                 {e.label && (
-                  <text x={lx} y={ly} textAnchor={anchor} className="fill-ink-3 font-mono text-[10.5px]">{e.label}</text>
+                  <text x={lx} y={ly} textAnchor={anchor} className="fill-ink-3 font-mono text-2xs">{e.label}</text>
                 )}
               </g>
             );
@@ -206,23 +206,23 @@ export default function Architecture() {
                 )}
                 <rect x={x - W / 2} y={n.y - H / 2} width={W} height={H} rx="10" strokeWidth={chosen ? 2.2 : 1.2}
                   className={chosen ? "fill-accent-soft stroke-accent" : "fill-panel stroke-edge"} />
-                <text x={x} y={n.y - 4} textAnchor="middle" className="fill-ink text-[14px] font-semibold">{n.title}</text>
-                <text x={x} y={n.y + 15} textAnchor="middle" className="fill-ink-3 font-mono text-[11px]">{n.sub}</text>
+                <text x={x} y={n.y - 4} textAnchor="middle" className="fill-ink text-base font-semibold">{n.title}</text>
+                <text x={x} y={n.y + 15} textAnchor="middle" className="fill-ink-3 font-mono text-2xs">{n.sub}</text>
               </g>
             );
           })}
         </svg>
       </Panel>
 
-      <Section title={detail.title} aside={<span className="font-mono text-[11px] tracking-wider text-ink-3 uppercase">{detail.role}</span>}>
+      <Section title={detail.title} aside={<span className="font-mono text-2xs tracking-wider text-ink-3 uppercase">{detail.role}</span>}>
         <Panel className={`grid gap-5 p-5 ${detail.facts.length ? "lg:grid-cols-[1.5fr_1fr] lg:gap-8" : ""}`}>
-          <p className="max-w-[62ch] text-[14.5px] text-ink-2">{detail.body}</p>
+          <p className="max-w-[62ch] text-md text-ink-2">{detail.body}</p>
           {detail.facts.length > 0 && (
             <dl className="flex min-w-0 flex-col gap-2 self-start">
               {detail.facts.map(([k, v]) => (
                 <div key={k} className="flex items-baseline justify-between gap-4 border-b border-edge-soft pb-1.5 last:border-0">
-                  <dt className="text-[12.5px] text-ink-3">{k}</dt>
-                  <dd className="text-right font-mono text-[13px] font-medium tabular-nums">{v}</dd>
+                  <dt className="text-sm text-ink-3">{k}</dt>
+                  <dd className="text-right font-mono text-sm font-medium tabular-nums">{v}</dd>
                 </div>
               ))}
             </dl>
@@ -230,7 +230,7 @@ export default function Architecture() {
         </Panel>
       </Section>
 
-      <p className="text-[12.5px] text-ink-3">
+      <p className="text-sm text-ink-3">
         Yapısal bilgiler cluster ve Grafana üzerinde doğrulandı; alert kuralı sayısı ile pencere canlı olarak portalden geliyor.
         Prometheus saklama süresi ölçülerek bulundu: 32 günde veri var, 33'te yok.
       </p>

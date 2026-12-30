@@ -40,10 +40,10 @@ function Search({ value, onChange, placeholder, total, shown }: {
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
           aria-label={placeholder}
-          className="w-full rounded-md border border-edge bg-panel py-1.5 pr-2.5 pl-8 text-[13.5px] text-ink outline-none focus:border-accent"
+          className="w-full rounded-md border border-edge bg-panel py-1.5 pr-2.5 pl-8 text-base text-ink outline-none focus:border-accent"
         />
       </div>
-      <span className="text-[12.5px] text-ink-3">
+      <span className="text-sm text-ink-3">
         {value ? `${fmtNum(shown)} / ${fmtNum(total)} eşleşti` : `${fmtNum(total)} kayıt`}
       </span>
     </div>
@@ -57,27 +57,27 @@ function QueryDetail({ queries, title }: { queries: CostQuery[]; title: string }
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col gap-1.5">
-        <span className="text-[11px] font-semibold tracking-wider text-ink-3 uppercase">{title}</span>
-        {queries.length === 0 && <span className="text-[13px] text-ink-3">CloudWatch sorgusu okunamadı.</span>}
+        <span className="text-2xs font-semibold tracking-wider text-ink-3 uppercase">{title}</span>
+        {queries.length === 0 && <span className="text-sm text-ink-3">CloudWatch sorgusu okunamadı.</span>}
         {queries.map((q, i) => (
           <div key={i} className="flex flex-wrap items-center gap-2">
             <Pill tone={q.kind === "logs" ? "warn" : q.math ? "mute" : "accent"}>
               {q.kind === "logs" ? "Logs Insights" : q.math ? "metric math" : "metrik"}
             </Pill>
-            <code className="min-w-0 flex-1 font-mono text-[12px] break-all">{q.text}</code>
+            <code className="min-w-0 flex-1 font-mono text-xs break-all">{q.text}</code>
             {q.metrics != null && q.metrics > 1 && (
-              <span className="font-mono text-[11.5px] text-warn">{q.metrics} metriğe açılıyor</span>
+              <span className="font-mono text-xs text-warn">{q.metrics} metriğe açılıyor</span>
             )}
-            {q.period_s != null && <span className="font-mono text-[11.5px] text-ink-3">period {q.period_s}s</span>}
+            {q.period_s != null && <span className="font-mono text-xs text-ink-3">period {q.period_s}s</span>}
           </div>
         ))}
       </div>
       {tips.length > 0 && (
         <div className="flex flex-col gap-1.5 rounded-md bg-accent-soft/60 p-3">
-          <span className="inline-flex items-center gap-1.5 text-[12.5px] font-semibold text-accent">
+          <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-accent">
             <Lightbulb size={13} /> Nasıl düşürülür
           </span>
-          <ul className="flex list-disc flex-col gap-1 pl-4 text-[13px] text-ink-2">
+          <ul className="flex list-disc flex-col gap-1 pl-4 text-sm text-ink-2">
             {[...new Set(tips)].map((t) => <li key={t}>{t}</li>)}
           </ul>
         </div>
@@ -97,8 +97,8 @@ function MetricRuleRow({ r }: { r: CostRule }) {
             {open ? <ChevronDown size={13} className="mt-1 shrink-0" /> : <ChevronRight size={13} className="mt-1 shrink-0" />}
             <span>
               <span className="font-medium">{r.title}</span>
-              {!r.every_known && <span className="block text-[12px] text-warn">değerlendirme aralığı okunamadı, varsayılan kullanıldı</span>}
-              {r.expands > 0 && <span className="block text-[12px] text-warn">{r.expands} sorgu birden çok metriğe açılıyor</span>}
+              {!r.every_known && <span className="block text-xs text-warn">değerlendirme aralığı okunamadı, varsayılan kullanıldı</span>}
+              {r.expands > 0 && <span className="block text-xs text-warn">{r.expands} sorgu birden çok metriğe açılıyor</span>}
             </span>
           </button>
         </td>
@@ -129,7 +129,7 @@ function WidgetRow({ w }: { w: CostWidget }) {
             {open ? <ChevronDown size={13} className="mt-1 shrink-0" /> : <ChevronRight size={13} className="mt-1 shrink-0" />}
             <span>
               <span className="font-medium">{w.title}</span>
-              <span className="block text-[12px] text-ink-3">
+              <span className="block text-xs text-ink-3">
                 {w.type}
                 {w.repeat && " · değişkenle çoğaltılıyor"}
                 {w.math > 0 && ` · ${w.math} metric math`}
@@ -168,12 +168,12 @@ function DashRow({ d, dup }: { d: CostDashboard; dup: boolean }) {
               <a href={d.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 font-semibold hover:text-accent">
                 {d.title} <ExternalLink size={12} className="shrink-0 text-ink-3" />
               </a>
-              <span className="block text-[12px] text-ink-3">
+              <span className="block text-xs text-ink-3">
                 org {d.org}{d.folder && ` · ${d.folder}`} · yenileme {d.refresh ?? "kapalı"} · {d.panels} panel
                 {d.hidden_panels > 0 && ` (+${d.hidden_panels} kapalı satırda, sayılmadı)`}
               </span>
               {(dup || d.uncertain) && (
-                <span className="block text-[12px] text-warn">
+                <span className="block text-xs text-warn">
                   {dup && "aynı adda birden fazla dashboard var"}
                   {dup && d.uncertain && " · "}
                   {d.expands > 0 && `${d.expands} sorgu birden çok metriğe açılıyor`}
@@ -229,7 +229,7 @@ function CopySummary({ d }: { d: QC }) {
     <button type="button"
       onClick={() => navigator.clipboard?.writeText(text())
         .then(() => { setOk(true); setTimeout(() => setOk(false), 1800); }).catch(() => {})}
-      className="inline-flex items-center gap-1.5 rounded-md border border-edge px-2.5 py-1 text-[13px] text-ink-2 hover:text-ink">
+      className="inline-flex items-center gap-1.5 rounded-md border border-edge px-2.5 py-1 text-sm text-ink-2 hover:text-ink">
       {ok ? <Check size={13} /> : <Copy size={13} />} {ok ? "Kopyalandı" : "Özeti kopyala"}
     </button>
   );
@@ -283,7 +283,7 @@ export default function QueryCost() {
             <Freshness at={d.fetched_at} busy={q.isFetching} onRefresh={() => qc.fetchQuery({ queryKey: ["query-cost"], queryFn: () => api("/query-cost?refresh=true") })} />
           </>
         }>
-        <p className="max-w-[82ch] text-[15px] text-ink-2">
+        <p className="max-w-[82ch] text-md text-ink-2">
           Prod'daki Grafana dashboard'ları ve alert kurallarının CloudWatch'a çıkardığı fatura.
           Üstteki rakamlar <b className="font-semibold">AWS'nin kestiği faturadan</b> okunuyor; alttaki kırılım,
           o faturanın hangi dashboard ve hangi widget'tan geldiğini gösteriyor.
@@ -298,7 +298,7 @@ export default function QueryCost() {
           // Portal HashRouter kullandığı için href="#..." router'ı yanlış yere götürür: kaydırma ile git.
           <button key={id} type="button"
             onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" })}
-            className="rounded-full border border-edge px-3 py-1 text-[12.5px] text-ink-2 hover:border-accent hover:text-accent">
+            className="rounded-full border border-edge px-3 py-1 text-sm text-ink-2 hover:border-accent hover:text-accent">
             {label}
           </button>
         ))}
@@ -325,7 +325,7 @@ export default function QueryCost() {
                 hint="henüz yapılmadı" />
             </div>
             {d.savings.regressed.length > 0 && (
-              <Panel className="flex items-start gap-3 border-warn/40 p-4 text-[14px]">
+              <Panel className="flex items-start gap-3 border-warn/40 p-4 text-base">
                 <TriangleAlert size={18} className="mt-0.5 shrink-0 text-warn" />
                 <div className="flex flex-col gap-1">
                   <b className="font-semibold">{d.savings.regressed.length} görev tamamlandı işaretli ama bulgu yeniden görünüyor</b>
@@ -337,7 +337,7 @@ export default function QueryCost() {
               </Panel>
             )}
             <Panel className="overflow-x-auto">
-              <table className="w-full min-w-[620px] text-[13.5px]">
+              <table className="w-full min-w-[620px] text-base">
                 <thead>
                   <tr><th className={th}>Tamamlanan görev</th><th className={th}>Kim</th><th className={th}>Tarih</th>
                     <th className={thr}>Aylık</th><th className={thr}>Bugüne kadar</th></tr>
@@ -347,7 +347,7 @@ export default function QueryCost() {
                     <tr key={x.id}>
                       <td className={td}>
                         {x.title}
-                        {!x.still_fixed && <span className="block text-[12px] text-warn">bulgu yeniden görünüyor</span>}
+                        {!x.still_fixed && <span className="block text-xs text-warn">bulgu yeniden görünüyor</span>}
                       </td>
                       <td className={td}>{x.to ?? "—"}</td>
                       <td className={td}><span className="text-ink-2">{fmtDateTime(x.done_at)}</span></td>
@@ -365,7 +365,7 @@ export default function QueryCost() {
       <span id="gorevler" className="scroll-mt-4" aria-hidden />
       {d.tasks.length > 0 && (
         <Section title="Yapılacaklar" aside="Her görev kişiye atanır; tamamlanınca işaretlenir ve denetim kaydına düşer">
-          <Panel className="flex items-start gap-2.5 p-3.5 text-[13.5px]">
+          <Panel className="flex items-start gap-2.5 p-3.5 text-base">
             <Info title="Buradaki tutarlar ne anlama geliyor">
               Toplam fatura gerçektir (AWS Cost Explorer). Görev başına yazan tutar ise o kalemin
               <b> bu dashboard'a / kurala düşen payı</b>dır — AWS dashboard ya da kural başına fatura kesmez.
@@ -384,11 +384,11 @@ export default function QueryCost() {
       {!bill.available ? (
         <Panel className="flex items-start gap-3 border-warn/40 p-4">
           <TriangleAlert size={18} className="mt-0.5 shrink-0 text-warn" />
-          <div className="flex flex-col gap-1 text-[14px]">
+          <div className="flex flex-col gap-1 text-base">
             <b className="font-semibold">Gerçek fatura okunamadı, aşağıdaki rakamlar yalnızca sorgu sayımıdır.</b>
             <p className="text-ink-2">{bill.reason}</p>
             <p className="text-ink-2">
-              Portala prod hesabında <span className="font-mono text-[12.5px]">ce:GetCostAndUsage</span> okuma yetkisi verilince
+              Portala prod hesabında <span className="font-mono text-sm">ce:GetCostAndUsage</span> okuma yetkisi verilince
               bu bölüm gerçek fatura rakamlarıyla dolar.
             </p>
           </div>
@@ -399,7 +399,7 @@ export default function QueryCost() {
           <Section title="Gerçek fatura" aside={`AWS Cost Explorer · ${bill.service}${bill.account ? ` · hesap ${bill.account}` : ""}`}>
             <Panel className="flex flex-col gap-3 p-4">
               <div className="flex flex-wrap items-baseline justify-between gap-2">
-                <span className="text-[14px] text-ink-2">
+                <span className="text-base text-ink-2">
                   Son tam ay <b className="font-semibold text-ink">{usd(bill.last_full.total)}</b>
                   {bill.months.length > 1 && (() => {
                     const full = bill.months.filter((m) => !m.partial);
@@ -412,14 +412,14 @@ export default function QueryCost() {
                   })()}
                 </span>
                 {bill.current.partial && (
-                  <span className="text-[12.5px] text-ink-3">{ay(bill.current.start)} ayı sürüyor: {usd(bill.current.total)}</span>
+                  <span className="text-sm text-ink-3">{ay(bill.current.start)} ayı sürüyor: {usd(bill.current.total)}</span>
                 )}
               </div>
               <BarChart data={bill.months.map((m) => ({ label: ayKisa(m.start), value: Math.round(m.total * 100) / 100 }))}
                 color="var(--color-accent)" unit="$" height={170} ariaLabel="Aylık CloudWatch faturası" />
             </Panel>
             <Panel className="overflow-x-auto">
-              <table className="w-full min-w-[640px] text-[13.5px]">
+              <table className="w-full min-w-[640px] text-base">
                 <thead>
                   <tr>
                     <th className={th}>
@@ -430,7 +430,7 @@ export default function QueryCost() {
                             value={shownMonth.start}
                             onChange={(e) => setPeriod(e.target.value)}
                             aria-label="Fatura dönemi"
-                            className="rounded-md border border-edge bg-panel px-1.5 py-0.5 text-[13px] font-normal normal-case tracking-normal text-ink"
+                            className="rounded-md border border-edge bg-panel px-1.5 py-0.5 text-sm font-normal normal-case tracking-normal text-ink"
                           >
                             {[...bill.months].reverse().map((m) => (
                               <option key={m.start} value={m.start}>
@@ -464,8 +464,8 @@ export default function QueryCost() {
                     <tr key={i.usage_type}>
                       <td className={td}>
                         <span className="font-medium">{i.label}</span>
-                        <span className="block font-mono text-[11.5px] text-ink-3">{i.usage_type}</span>
-                        {i.what && <span className="block text-[12.5px] text-ink-2">{i.what}</span>}
+                        <span className="block font-mono text-xs text-ink-3">{i.usage_type}</span>
+                        {i.what && <span className="block text-sm text-ink-2">{i.what}</span>}
                       </td>
                       <td className={tdn}>{qty(i.usage_type, i.quantity)}</td>
                       <td className={tdn}>{usd(i.cost)}</td>
@@ -517,16 +517,16 @@ export default function QueryCost() {
                     değerlendirme aralığından kaç kat uzunsa, aynı loglar o kadar kez yeniden taranır.
                   </Info></span>} />
             </div>
-            <Panel className="flex flex-col gap-2 p-4 text-[14px]">
+            <Panel className="flex flex-col gap-2 p-4 text-base">
               <b className="font-semibold">Yöntem, üç adım</b>
               <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-ink-2">
-                <li><b className="font-medium text-ink">Toplam faturadan okunur.</b> AWS Cost Explorer, <span className="font-mono text-[12.5px]">CW:GMD-Metrics</span> satırı. Tahmin yok.</li>
+                <li><b className="font-medium text-ink">Toplam faturadan okunur.</b> AWS Cost Explorer, <span className="font-mono text-sm">CW:GMD-Metrics</span> satırı. Tahmin yok.</li>
                 <li><b className="font-medium text-ink">Her sorgunun kaç metrik istediği ölçülür.</b> CloudWatch ListMetrics ile sayılır, değerlendirme ya da yenileme sıklığıyla çarpılır.</li>
                 <li><b className="font-medium text-ink">Fatura bu yüke oranla paylaştırılır.</b> Tutarlar "pay"dır; sıralama ölçüme dayanır.</li>
               </ol>
               <div className="flex flex-col gap-2 rounded-md bg-edge-soft/60 p-3.5">
-                <span className="text-[12px] font-semibold tracking-wider text-ink-3 uppercase">Formüller ve bu ayın sayıları</span>
-                <div className="flex flex-col gap-2.5 font-mono text-[12.5px] leading-relaxed">
+                <span className="text-xs font-semibold tracking-wider text-ink-3 uppercase">Formüller ve bu ayın sayıları</span>
+                <div className="flex flex-col gap-2.5 font-mono text-sm leading-relaxed">
                   <div className="flex flex-col gap-0.5">
                     <span className="text-ink-2">1 · kural yükü = Σ (kuralın istediği metrik × aylık değerlendirme sayısı)</span>
                     <span>
@@ -563,7 +563,7 @@ export default function QueryCost() {
                 </div>
               </div>
               {at.load_vs_billed != null && (
-                <p className="text-[13px] text-ink-2">
+                <p className="text-sm text-ink-2">
                   Dürüst olmak gerekirse: ölçülen yük ayda {fmtNum(at.total_load_month)} metrik, yani faturalanan
                   {" "}{fmtNum(at.real_metrics_month)} metriğin <b className="font-semibold">{at.load_vs_billed} katı</b>.
                   Aradaki fark, Grafana'nın sorgu anında tam eşleşme ve gruplama yapıp tanımların eşleşebileceği her metriği
@@ -571,7 +571,7 @@ export default function QueryCost() {
                   tutarlar da o üst sınıra göre paylaştırılmış paylar.
                 </p>
               )}
-              <p className="text-[13px] text-ink-3">
+              <p className="text-sm text-ink-3">
                 {s.hidden_panels > 0 && `Kapalı satırdaki ${fmtNum(s.hidden_panels)} panel sayılmadı, çünkü satır açılmadan sorgu atmıyorlar. `}
                 {s.unknown_targets > 0 && `${fmtNum(s.unknown_targets)} sorgunun veri kaynağı şablon değişkeni olduğu için sayıma girmedi.`}
               </p>
@@ -588,7 +588,7 @@ export default function QueryCost() {
               total={allCwDash.length} shown={cwDash.length} />
             {cwDash.length === 0 ? <Empty>«{dashQ}» ile eşleşen dashboard yok.</Empty> : (
             <Panel className="overflow-x-auto">
-              <table className="w-full min-w-[760px] text-[13.5px]">
+              <table className="w-full min-w-[760px] text-base">
                 <thead>
                   <tr>
                     <th className={th}>Dashboard / widget</th>
@@ -614,11 +614,11 @@ export default function QueryCost() {
             </Panel>
             )}
             {cwDash.length > 12 && (
-              <button type="button" onClick={() => setAllDash((v) => !v)} className="w-fit text-[13px] font-medium text-accent">
+              <button type="button" onClick={() => setAllDash((v) => !v)} className="w-fit text-sm font-medium text-accent">
                 {allDash ? "Daha az göster" : `${cwDash.length - 12} dashboard daha`}
               </button>
             )}
-            <Panel className="flex flex-col gap-2 p-4 text-[14px]">
+            <Panel className="flex flex-col gap-2 p-4 text-base">
               <b className="font-semibold">Dashboard tarafında maliyeti düşüren üç değişiklik</b>
               <ol className="flex list-decimal flex-col gap-1.5 pl-5 text-ink-2">
                 <li><b className="font-medium text-ink">Yenilemeyi yavaşlat.</b> Maliyet doğrudan aynı oranda düşer: 10 saniyeden 1 dakikaya çıkmak altıya böler.</li>
@@ -636,7 +636,7 @@ export default function QueryCost() {
           <>
             <Panel className="flex items-start gap-3 border-crit/40 p-4">
               <TriangleAlert size={18} className="mt-0.5 shrink-0 text-crit" />
-              <div className="flex flex-col gap-1.5 text-[14px]">
+              <div className="flex flex-col gap-1.5 text-base">
                 <b className="font-semibold">Sorgu penceresi değerlendirme aralığından uzun olduğu sürece aynı loglar tekrar tekrar taranır.</b>
                 <p className="text-ink-2">
                   30 dakikalık pencereyi her 60 saniyede çalıştıran kural, her dakika 30 dakikalık veriyi yeniden tarar.
@@ -646,7 +646,7 @@ export default function QueryCost() {
               </div>
             </Panel>
             <Panel className="overflow-x-auto">
-              <table className="w-full min-w-[720px] text-[13.5px]">
+              <table className="w-full min-w-[720px] text-base">
                 <thead>
                   <tr>
                     <th className={th}>Kural</th><th className={thr}>Pencere</th><th className={thr}>Sıklık</th>
@@ -678,7 +678,7 @@ export default function QueryCost() {
               total={allMetricRules.length} shown={metricRules.length} />
             {metricRules.length === 0 ? <Empty>«{ruleQ}» ile eşleşen kural yok.</Empty> : (
             <Panel className="overflow-x-auto">
-              <table className="w-full min-w-[680px] text-[13.5px]">
+              <table className="w-full min-w-[680px] text-base">
                 <thead>
                   <tr>
                     <th className={th}>Kural</th><th className={th}>Grup</th><th className={thr}>Sıklık</th>
@@ -692,7 +692,7 @@ export default function QueryCost() {
             </Panel>
             )}
             {metricRules.length > 12 && (
-              <button type="button" onClick={() => setAllRules((v) => !v)} className="w-fit text-[13px] font-medium text-accent">
+              <button type="button" onClick={() => setAllRules((v) => !v)} className="w-fit text-sm font-medium text-accent">
                 {allRules ? "Daha az göster" : `${metricRules.length - 12} kural daha`}
               </button>
             )}
@@ -713,7 +713,7 @@ function LogRuleRow({ r }: { r: CostRule }) {
         <tr key={i}>
           <td className={td}>
             <span className="font-medium">{r.title}</span>
-            <span className="block text-[12px] text-ink-3">{r.group}</span>
+            <span className="block text-xs text-ink-3">{r.group}</span>
           </td>
           <td className={tdn}>{l.window_min} dk</td>
           <td className={tdn}>{every(r.every_s)}</td>
@@ -732,8 +732,8 @@ function LogRuleRow({ r }: { r: CostRule }) {
       {open && groups.length > 0 && (
         <tr>
           <td className={`${td} bg-canvas`} colSpan={6}>
-            <span className="text-[12px] text-ink-3">Her taramada bakılan log grupları:</span>
-            <p className="mt-1 font-mono text-[11.5px] leading-relaxed break-all">{groups.join("  ·  ")}</p>
+            <span className="text-xs text-ink-3">Her taramada bakılan log grupları:</span>
+            <p className="mt-1 font-mono text-xs leading-relaxed break-all">{groups.join("  ·  ")}</p>
           </td>
         </tr>
       )}

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { AlertTriangle, Loader2, RefreshCw } from "lucide-react";
 import { ago } from "../lib/format";
 
@@ -14,7 +14,7 @@ const TONE: Record<Tone, string> = {
 
 export function Pill({ tone, children, title }: { tone: Tone; children: ReactNode; title?: string }) {
   return (
-    <span title={title} className={`inline-flex w-fit shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-px text-[11.5px] font-semibold ${TONE[tone]}`}>
+    <span title={title} className={`inline-flex w-fit shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-2 py-0.5 text-2xs font-semibold ${TONE[tone]}`}>
       <span className="size-1.5 rounded-full bg-current" aria-hidden />
       {children}
     </span>
@@ -104,17 +104,17 @@ export function Info({ title, children, align = "left" }: { title: string; child
     <>
       <button ref={btn} type="button" aria-expanded={open} aria-label={`${title} — nasıl hesaplandı`}
         onClick={() => setOpen((v) => !v)}
-        className={`grid size-[18px] shrink-0 place-items-center rounded-full border text-[11px] font-semibold ${open ? "border-accent bg-accent text-white" : "border-edge text-ink-3 hover:border-accent hover:text-accent"}`}>
+        className={`grid size-[18px] shrink-0 place-items-center rounded-full border text-2xs font-semibold ${open ? "border-accent bg-accent text-white" : "border-edge text-ink-3 hover:border-accent hover:text-accent"}`}>
         i
       </button>
       {open && (
         <div ref={box} role="dialog" aria-label={title}
           style={{ left: pos?.left ?? 0, top: pos?.top ?? 0, width: pos?.width ?? 320,
                    visibility: pos ? "visible" : "hidden" }}
-          className="fixed z-50 flex flex-col gap-2 rounded-lg border border-edge bg-panel p-3.5 text-left font-sans text-[13px] font-normal tracking-normal normal-case shadow-2xl">
-          <span className="text-[13px] font-semibold text-ink">{title}</span>
+          className="fixed z-50 flex flex-col gap-2 rounded-lg border border-edge bg-panel p-3.5 text-left font-sans text-sm font-normal tracking-normal normal-case shadow-2xl">
+          <span className="text-sm font-semibold text-ink">{title}</span>
           <span className="leading-relaxed text-ink-2">{children}</span>
-          <button type="button" onClick={() => setOpen(false)} className="w-fit text-[12.5px] font-medium text-accent">Kapat</button>
+          <button type="button" onClick={() => setOpen(false)} className="w-fit text-sm font-medium text-accent">Kapat</button>
         </div>
       )}
     </>
@@ -122,7 +122,7 @@ export function Info({ title, children, align = "left" }: { title: string; child
 }
 
 export function Panel({ children, className = "" }: { children: ReactNode; className?: string }) {
-  return <div className={`min-w-0 rounded-lg border border-edge bg-panel ${className}`}>{children}</div>;
+  return <div className={`min-w-0 rounded-lg border border-edge bg-panel shadow-xs ${className}`}>{children}</div>;
 }
 
 export function PageHeader({ eyebrow, title, children, actions }: { eyebrow?: ReactNode; title: ReactNode; children?: ReactNode; actions?: ReactNode }) {
@@ -130,7 +130,7 @@ export function PageHeader({ eyebrow, title, children, actions }: { eyebrow?: Re
     <header className="flex flex-col gap-3 border-b border-edge pb-6">
       {eyebrow && <div className="text-xs font-semibold tracking-wider text-ink-3 uppercase">{eyebrow}</div>}
       <div className="flex flex-wrap items-start justify-between gap-3">
-        <h1 className="min-w-0 text-[26px] leading-tight font-bold tracking-tight">{title}</h1>
+        <h1 className="min-w-0 text-2xl leading-tight font-bold tracking-tight">{title}</h1>
         {actions && <div className="flex shrink-0 items-center gap-2">{actions}</div>}
       </div>
       {children}
@@ -141,9 +141,9 @@ export function PageHeader({ eyebrow, title, children, actions }: { eyebrow?: Re
 export function Section({ title, children, aside }: { title: ReactNode; children: ReactNode; aside?: ReactNode }) {
   return (
     <section className="flex flex-col gap-3.5">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="text-lg font-semibold">{title}</h2>
-        {aside && <div className="text-[13px] text-ink-2">{aside}</div>}
+      <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-edge-soft pb-2">
+        <h2 className="text-lg leading-tight font-semibold tracking-tight">{title}</h2>
+        {aside && <div className="text-sm text-ink-2">{aside}</div>}
       </div>
       {children}
     </section>
@@ -151,13 +151,41 @@ export function Section({ title, children, aside }: { title: ReactNode; children
 }
 
 export function Stat({ value, label, tone, hint }: { value: ReactNode; label: ReactNode; tone?: "crit" | "warn" | "good"; hint?: ReactNode }) {
-  const color = tone === "crit" ? "text-crit" : tone === "warn" ? "text-warn" : tone === "good" ? "text-good" : "";
+  const color = tone === "crit" ? "text-crit" : tone === "warn" ? "text-warn" : tone === "good" ? "text-good" : "text-ink";
+  const rail = tone === "crit" ? "bg-crit" : tone === "warn" ? "bg-warn" : tone === "good" ? "bg-good" : "bg-edge";
   return (
-    <Panel className="flex h-full flex-col gap-1 px-4 py-3.5 transition-colors group-hover:border-accent">
-      <span className={`text-[26px] font-semibold tracking-tight tabular-nums ${color}`}>{value}</span>
-      <span className="text-[13px] leading-snug text-ink-2">{label}</span>
-      {hint && <span className="text-[12px] text-ink-3">{hint}</span>}
+    <Panel className="relative flex h-full flex-col gap-0.5 overflow-hidden py-3.5 pr-4 pl-4.5 transition group-hover:border-edge-strong group-hover:shadow-sm">
+      <span className={`absolute inset-y-0 left-0 w-1 ${rail}`} aria-hidden />
+      <span className={`text-2xl leading-none font-semibold tracking-tight tabular-nums ${color}`}>{value}</span>
+      <span className="pt-1.5 text-sm leading-snug font-medium text-ink-2">{label}</span>
+      {hint && <span className="text-xs leading-snug text-ink-3">{hint}</span>}
     </Panel>
+  );
+}
+
+/** Düğme dili tek yerde. Varyantlar bilerek az: birincil eylem, ikincil eylem,
+ *  sessiz (araç çubuğu) ve yıkıcı. Her sayfada kendi düğmesini kuran kod,
+ *  arayüzü dağınık gösteren ikinci büyük sebepti. */
+const BTN: Record<string, string> = {
+  primary: "bg-accent text-accent-ink shadow-xs hover:brightness-110",
+  secondary: "border border-edge bg-panel text-ink-2 shadow-xs hover:border-edge-strong hover:text-ink",
+  ghost: "text-ink-2 hover:bg-sunken hover:text-ink",
+  danger: "bg-crit text-white shadow-xs hover:brightness-110",
+};
+const BTN_SIZE: Record<string, string> = {
+  sm: "gap-1.5 px-2.5 py-1.5 text-xs",
+  md: "gap-2 px-3 py-1.5 text-sm",
+};
+
+export function Button({
+  variant = "secondary", size = "md", className = "", ...rest
+}: { variant?: keyof typeof BTN; size?: keyof typeof BTN_SIZE } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
+  return (
+    <button
+      type="button"
+      {...rest}
+      className={`inline-flex w-fit items-center justify-center rounded-md font-medium whitespace-nowrap transition disabled:cursor-not-allowed disabled:opacity-55 ${BTN[variant]} ${BTN_SIZE[size]} ${className}`}
+    />
   );
 }
 
@@ -188,7 +216,7 @@ export function Loading({ label = "Yükleniyor", inline = false }: { label?: str
       <div className="grid gap-4 motion-safe:animate-pulse lg:grid-cols-2">
         <div className={`${block} h-56`} /><div className={`${block} h-56`} />
       </div>
-      <p className="flex items-center gap-2 text-[13px] text-ink-3"><Loader2 size={14} className="animate-spin" /> {label}…</p>
+      <p className="flex items-center gap-2 text-sm text-ink-3"><Loader2 size={14} className="animate-spin" /> {label}…</p>
     </div>
   );
 }
@@ -202,7 +230,7 @@ export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => v
         <span className="font-medium">Veri alınamadı</span>
         <span className="break-words text-ink-2">{msg}</span>
         {onRetry && (
-          <button type="button" onClick={onRetry} className="mt-1 w-fit text-[13px] font-medium text-accent">Tekrar dene</button>
+          <button type="button" onClick={onRetry} className="mt-1 w-fit text-sm font-medium text-accent">Tekrar dene</button>
         )}
       </div>
     </Panel>
@@ -210,7 +238,7 @@ export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => v
 }
 
 export function Empty({ children }: { children: ReactNode }) {
-  return <div className="rounded-lg border border-dashed border-edge px-4 py-6 text-center text-sm text-ink-3">{children}</div>;
+  return <div className="rounded-lg border border-dashed border-edge bg-sunken/60 px-4 py-7 text-center text-sm text-ink-3">{children}</div>;
 }
 
 export function Freshness({ at, onRefresh, busy }: { at?: number; onRefresh: () => void; busy?: boolean }) {
@@ -219,7 +247,7 @@ export function Freshness({ at, onRefresh, busy }: { at?: number; onRefresh: () 
       type="button"
       onClick={onRefresh}
       disabled={busy}
-      className="inline-flex items-center gap-1.5 rounded-md border border-edge bg-panel px-2.5 py-1 text-[12.5px] text-ink-2 hover:text-ink disabled:opacity-60"
+      className="inline-flex items-center gap-1.5 rounded-md border border-edge bg-panel px-2.5 py-1.5 text-xs font-medium text-ink-2 shadow-xs transition-colors hover:border-edge-strong hover:text-ink disabled:opacity-60"
       title="Grafana'dan yeniden çek"
     >
       <RefreshCw size={13} className={busy ? "animate-spin" : ""} />
@@ -238,7 +266,12 @@ export function Bar({ value, tone = "accent", max = 1 }: { value: number; tone?:
   );
 }
 
-export const th = "px-3 py-2.5 text-left text-[11px] font-semibold tracking-wider text-ink-3 uppercase whitespace-nowrap";
+export const th = "px-3.5 py-2.5 text-left text-2xs font-semibold tracking-wider text-ink-3 uppercase whitespace-nowrap";
 export const thr = th.replace("text-left", "text-right");
-export const td = "px-3 py-2.5 align-top";
-export const tdn = "px-3 py-2.5 text-right font-mono text-[12.5px] tabular-nums whitespace-nowrap align-top";
+export const td = "px-3.5 py-2.5 align-top";
+export const tdn = "px-3.5 py-2.5 text-right font-mono text-sm tabular-nums whitespace-nowrap align-top";
+
+/** Satır ayırıcılı, başlığı yapışkan tablo gövdesi. Uzun listede sütun adı kaybolmasın diye. */
+export const table = "w-full border-collapse text-sm";
+export const tbody = "divide-y divide-edge-soft";
+export const trh = "transition-colors hover:bg-sunken";

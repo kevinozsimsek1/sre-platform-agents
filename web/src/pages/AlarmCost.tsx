@@ -44,7 +44,7 @@ function Row({ a }: { a: AlarmRow }) {
             {open ? <ChevronDown size={13} className="mt-1 shrink-0" /> : <ChevronRight size={13} className="mt-1 shrink-0" />}
             <span className="min-w-0">
               <span className="font-medium break-all">{a.name}</span>
-              <span className="block text-[12px] text-ink-3">{a.class_label} · {a.region}</span>
+              <span className="block text-xs text-ink-3">{a.class_label} · {a.region}</span>
             </span>
           </button>
         </td>
@@ -61,28 +61,28 @@ function Row({ a }: { a: AlarmRow }) {
         <tr>
           <td className={`${td} bg-canvas`} colSpan={5}>
             <dl className="grid gap-x-6 gap-y-1.5 sm:grid-cols-[auto_1fr]">
-              <dt className="text-[12.5px] font-semibold text-ink-3">Neye bakıyor</dt>
-              <dd className="font-mono text-[12.5px] break-all">{a.what}</dd>
+              <dt className="text-sm font-semibold text-ink-3">Neye bakıyor</dt>
+              <dd className="font-mono text-sm break-all">{a.what}</dd>
               {a.threshold && (<>
-                <dt className="text-[12.5px] font-semibold text-ink-3">Eşik</dt>
-                <dd className="font-mono text-[12.5px]">{a.threshold}</dd>
+                <dt className="text-sm font-semibold text-ink-3">Eşik</dt>
+                <dd className="font-mono text-sm">{a.threshold}</dd>
               </>)}
               {a.period_s != null && (<>
-                <dt className="text-[12.5px] font-semibold text-ink-3">Period</dt>
-                <dd className="font-mono text-[12.5px]">{a.period_s} sn</dd>
+                <dt className="text-sm font-semibold text-ink-3">Period</dt>
+                <dd className="font-mono text-sm">{a.period_s} sn</dd>
               </>)}
-              <dt className="text-[12.5px] font-semibold text-ink-3">Eylem</dt>
-              <dd className="text-[13px]">
+              <dt className="text-sm font-semibold text-ink-3">Eylem</dt>
+              <dd className="text-sm">
                 {a.actions === 0
                   ? <span className="text-crit">Tanımlı eylem yok — çalsa bile kimseye gitmiyor.</span>
                   : `${a.actions} eylem tanımlı`}
               </dd>
-              <dt className="text-[12.5px] font-semibold text-ink-3">Ölçüm</dt>
-              <dd className="text-[13px] text-ink-2">{a.evidence}</dd>
-              <dt className="text-[12.5px] font-semibold text-ink-3">Tutarın dayanağı</dt>
-              <dd className="text-[13px] text-ink-2">{a.basis}</dd>
-              <dt className="text-[12.5px] font-semibold text-ink-3">Sınıf</dt>
-              <dd className="text-[13px] text-ink-2">{a.note}</dd>
+              <dt className="text-sm font-semibold text-ink-3">Ölçüm</dt>
+              <dd className="text-sm text-ink-2">{a.evidence}</dd>
+              <dt className="text-sm font-semibold text-ink-3">Tutarın dayanağı</dt>
+              <dd className="text-sm text-ink-2">{a.basis}</dd>
+              <dt className="text-sm font-semibold text-ink-3">Sınıf</dt>
+              <dd className="text-sm text-ink-2">{a.note}</dd>
             </dl>
           </td>
         </tr>
@@ -109,7 +109,7 @@ export default function AlarmCost() {
       value={period || (d.available ? d.period ?? "" : "")}
       onChange={(e) => setPeriod(e.target.value)}
       aria-label="Fatura dönemi"
-      className="rounded-md border border-edge bg-panel px-2 py-1 text-[13px] text-ink"
+      className="rounded-md border border-edge bg-panel px-2 py-1 text-sm text-ink"
     >
       {(d.periods ?? []).map((p) => (
         <option key={p.start} value={p.start}>{ay(p.start)}{p.partial ? " (sürüyor)" : ""}</option>
@@ -123,13 +123,13 @@ export default function AlarmCost() {
         <PageHeader eyebrow="Maliyet" title="Alarm maliyeti" actions={picker || undefined} />
         <Panel className="flex items-start gap-3 border-warn/40 p-4">
           <TriangleAlert size={18} className="mt-0.5 shrink-0 text-warn" />
-          <div className="flex flex-col gap-1 text-[14px]">
+          <div className="flex flex-col gap-1 text-base">
             <b className="font-semibold">Okunamadı.</b>
             <p className="text-ink-2">{d.reason}</p>
             <p className="text-ink-2">
-              Portala <span className="font-mono text-[12.5px]">cloudwatch:DescribeAlarms</span> ve{" "}
-              <span className="font-mono text-[12.5px]">cloudwatch:DescribeAlarmHistory</span> okuma yetkisi,
-              birim fiyat için de <span className="font-mono text-[12.5px]">ce:GetCostAndUsage</span> gerekiyor.
+              Portala <span className="font-mono text-sm">cloudwatch:DescribeAlarms</span> ve{" "}
+              <span className="font-mono text-sm">cloudwatch:DescribeAlarmHistory</span> okuma yetkisi,
+              birim fiyat için de <span className="font-mono text-sm">ce:GetCostAndUsage</span> gerekiyor.
             </p>
           </div>
         </Panel>
@@ -153,7 +153,7 @@ export default function AlarmCost() {
           <Freshness at={d.fetched_at} busy={q.isFetching}
             onRefresh={() => qc.fetchQuery({ queryKey: ["alarm-cost", period], queryFn: () => api(`${path}${path.includes("?") ? "&" : "?"}refresh=true`) })} />
         </div>}>
-        <p className="max-w-[82ch] text-[15px] text-ink-2">
+        <p className="max-w-[82ch] text-md text-ink-2">
           Alarm ücreti <b className="font-semibold">sabit bir var olma ücretidir</b>: alarm hiç çalmasa,
           kimse bakmasa, eylemi bile tanımlı olmasa da her ay aynı para ödenir. Bu yüzden buradaki soru
           "alarm pahalı mı" değil, <b className="font-semibold">"bu alarmın karşılığı var mı"</b>.
@@ -179,7 +179,7 @@ export default function AlarmCost() {
       </div>
 
       {d.unattributed.length > 0 && (
-        <Panel className="flex flex-col gap-2 border-warn/40 p-4 text-[14px]">
+        <Panel className="flex flex-col gap-2 border-warn/40 p-4 text-base">
           <b className="font-semibold">Alarmlara dağıtılmayan fatura kalemleri</b>
           <p className="text-ink-2">
             Bu kalemlerin miktarı alarm sayısıyla örtüşmüyor, yani alarm başına bir birim saymıyorlar.
@@ -187,8 +187,8 @@ export default function AlarmCost() {
           </p>
           <ul className="flex flex-col gap-1.5">
             {d.unattributed.map((u) => (
-              <li key={u.usage_type} className="flex flex-wrap items-baseline gap-2 text-[13.5px]">
-                <span className="font-mono text-[12.5px]">{u.usage_type}</span>
+              <li key={u.usage_type} className="flex flex-wrap items-baseline gap-2 text-base">
+                <span className="font-mono text-sm">{u.usage_type}</span>
                 <b className="font-semibold">{usd(u.bill_usd)}</b>
                 <span className="text-ink-3">
                   faturada {u.bill_alarm_months} birim, hesapta {u.count} alarm
@@ -202,7 +202,7 @@ export default function AlarmCost() {
 
       <Section title="Fatura sınıfları" aside={`${ay(d.period || "")}${d.period_partial ? " · ay sürüyor" : ""}`}>
         <Panel className="overflow-x-auto">
-          <table className="w-full min-w-[640px] text-[13.5px]">
+          <table className="w-full min-w-[640px] text-base">
             <thead>
               <tr>
                 <th className={th}>Sınıf</th>
@@ -218,14 +218,14 @@ export default function AlarmCost() {
                 <tr key={k}>
                   <td className={td}>
                     <span className="font-medium">{c.label}</span>
-                    <span className="block font-mono text-[11.5px] text-ink-3">{c.usage_type}</span>
-                    <span className="block text-[12.5px] text-ink-2">{c.note}</span>
+                    <span className="block font-mono text-xs text-ink-3">{c.usage_type}</span>
+                    <span className="block text-sm text-ink-2">{c.note}</span>
                   </td>
                   <td className={tdn}>{c.count}</td>
                   <td className={tdn}>{c.expected_alarm_months}</td>
                   <td className={tdn}>
                     {c.bill_alarm_months}
-                    {!c.per_alarm && c.bill_usd > 0 && <span className="block text-[11.5px] text-warn">örtüşmüyor</span>}
+                    {!c.per_alarm && c.bill_usd > 0 && <span className="block text-xs text-warn">örtüşmüyor</span>}
                   </td>
                   <td className={tdn}>{c.unit_usd ? usd4(c.unit_usd) : "—"}</td>
                   <td className={tdn}>{usd(c.bill_usd)}</td>
@@ -234,7 +234,7 @@ export default function AlarmCost() {
             </tbody>
           </table>
         </Panel>
-        <p className="text-[13px] text-ink-3">
+        <p className="text-sm text-ink-3">
           "Beklenen birim" = bugünkü alarm sayısı × dönemin geçen kısmı ({Math.round(d.elapsed * 100)}%).
           Faturadaki birimle örtüşüyorsa o sınıfın tutarı alarmlara dağıtılır.
         </p>
@@ -246,18 +246,18 @@ export default function AlarmCost() {
             <SearchIcon size={14} className="pointer-events-none absolute top-1/2 left-2.5 -translate-y-1/2 text-ink-3" />
             <input type="search" value={search} onChange={(e) => setSearch(e.target.value)}
               placeholder="Alarm adı ya da metrik ara" aria-label="Alarm ara"
-              className="w-full rounded-md border border-edge bg-panel py-1.5 pr-2.5 pl-8 text-[13.5px] text-ink outline-none focus:border-accent" />
+              className="w-full rounded-md border border-edge bg-panel py-1.5 pr-2.5 pl-8 text-base text-ink outline-none focus:border-accent" />
           </div>
-          <label className="inline-flex cursor-pointer items-center gap-2 text-[13.5px] text-ink-2">
+          <label className="inline-flex cursor-pointer items-center gap-2 text-base text-ink-2">
             <input type="checkbox" checked={onlyFlagged} onChange={(e) => setOnlyFlagged(e.target.checked)}
               className="size-4 rounded border-edge" />
             yalnızca bulgusu olanlar
           </label>
-          <span className="text-[12.5px] text-ink-3">{list.length} / {d.alarms.length} alarm</span>
+          <span className="text-sm text-ink-3">{list.length} / {d.alarms.length} alarm</span>
         </div>
         {list.length === 0 ? <Empty>Eşleşen alarm yok.</Empty> : (
           <Panel className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-[13.5px]">
+            <table className="w-full min-w-[720px] text-base">
               <thead>
                 <tr>
                   <th className={th}>Alarm</th>
@@ -276,7 +276,7 @@ export default function AlarmCost() {
       </Section>
 
       <Section title="Nasıl okunur">
-        <Panel className="flex flex-col gap-2 p-4 text-[14px]">
+        <Panel className="flex flex-col gap-2 p-4 text-base">
           <ol className="flex list-decimal flex-col gap-2 pl-5 text-ink-2">
             <li>
               <b className="font-medium text-ink">Kırmızı bulgular ölçülmüş bozukluklar.</b> "Eylemi yok",

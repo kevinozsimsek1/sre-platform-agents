@@ -21,7 +21,7 @@ function Timeline({ d }: { d: ID }) {
   return (
     <Panel className="overflow-x-auto p-4">
       <div className="min-w-[640px]">
-        <div className="relative ml-[38%] h-5 border-b border-edge text-[11px] text-ink-3">
+        <div className="relative ml-[38%] h-5 border-b border-edge text-2xs text-ink-3">
           {Array.from({ length: ticks + 1 }, (_, i) => (
             <span key={i} className="absolute -translate-x-1/2 font-mono" style={{ left: `${(i / ticks) * 100}%` }}>{fmtTime(start + (span * i) / ticks)}</span>
           ))}
@@ -31,10 +31,10 @@ function Timeline({ d }: { d: ID }) {
             const l = ((e.start - start) / span) * 100;
             const w = Math.max((((e.end ?? end) - e.start) / span) * 100, 0.8);
             return (
-              <div key={idx} className="grid grid-cols-[38%_1fr] items-center border-b border-edge-soft py-1.5 text-[12.5px]">
+              <div key={idx} className="grid grid-cols-[38%_1fr] items-center border-b border-edge-soft py-1.5 text-sm">
                 <div className="min-w-0 pr-3">
                   <Link to={`/alerts/${e.rule.key.replace(":", "/")}`} className="block truncate font-medium hover:text-accent">{e.rule.title}</Link>
-                  <span className="block truncate font-mono text-[11px] text-ink-3">{e.series}</span>
+                  <span className="block truncate font-mono text-2xs text-ink-3">{e.series}</span>
                 </div>
                 <div className="relative h-5">
                   <div
@@ -61,13 +61,13 @@ export default function IncidentDetail() {
 
   return (
     <>
-      <Link to="/incidents" className="-mb-5 inline-flex w-fit items-center gap-1 text-[13px] text-ink-2 hover:text-ink"><ArrowLeft size={14} /> Olaylar</Link>
+      <Link to="/incidents" className="-mb-5 inline-flex w-fit items-center gap-1 text-sm text-ink-2 hover:text-ink"><ArrowLeft size={14} /> Olaylar</Link>
       <PageHeader
         eyebrow={<>Olay {d.id}</>}
         title={d.rules.length === 1 ? d.rules[0].title : `${d.rules[0].title} ve ${d.rules.length - 1} kural daha`}
-        actions={<a href="#agent" className="inline-flex items-center gap-1.5 rounded-md bg-accent px-2.5 py-1 text-[13px] font-medium text-white"><Sparkles size={13} /> Agent ile araştır</a>}
+        actions={<a href="#agent" className="inline-flex items-center gap-1.5 rounded-md bg-accent px-2.5 py-1 text-sm font-medium text-white"><Sparkles size={13} /> Agent ile araştır</a>}
       >
-        <div className="flex flex-wrap items-center gap-2 text-[13px] text-ink-2">
+        <div className="flex flex-wrap items-center gap-2 text-sm text-ink-2">
           <Severity value={d.severity} />
           {d.ongoing ? <Pill tone="crit">hâlâ açık</Pill> : <Pill tone="good">kapandı</Pill>}
           {d.night ? <Pill tone="warn">gece</Pill> : d.offhours ? <Pill tone="mute">mesai dışı</Pill> : <Pill tone="mute">mesai içi</Pill>}
@@ -85,7 +85,7 @@ export default function IncidentDetail() {
       </div>
 
       {d.preventable && (
-        <Panel className="border-warn/40 bg-warn-soft/40 p-4 text-[14px]">
+        <Panel className="border-warn/40 bg-warn-soft/40 p-4 text-base">
           Bu olaydaki kuralların hepsinde bilinen bir sorun var (dalgalı, bozuk, zamanlı ya da kopya). Kural düzeltilirse bu tür olaylar büyük ihtimalle hiç oluşmaz.
           Önce kural sayfasındaki öneriye bak.
         </Panel>
@@ -101,7 +101,7 @@ export default function IncidentDetail() {
         ) : (
           <div className="flex flex-col gap-2.5">
             {d.changes.map((b) => <ChangeBatchCard key={b.id} b={b} showIncidents={false} />)}
-            <p className="text-[12.5px] text-ink-3">"Olayla ilgili servis" işareti, değişen deployment'ın adı ya da namespace'i olaydaki alert'lerle eşleşiyorsa çıkar. Eşleşme yoksa değişiklik aynı zamanda olmuş ama doğrudan ilişkisi kanıtlanmamıştır.</p>
+            <p className="text-sm text-ink-3">"Olayla ilgili servis" işareti, değişen deployment'ın adı ya da namespace'i olaydaki alert'lerle eşleşiyorsa çıkar. Eşleşme yoksa değişiklik aynı zamanda olmuş ama doğrudan ilişkisi kanıtlanmamıştır.</p>
           </div>
         )}
       </Section>
@@ -113,7 +113,7 @@ export default function IncidentDetail() {
       <Section title="Nereden bakılır" aside="Olayın zaman aralığına ayarlı">
         {d.investigate.map((g) => (
           <div key={g.key} className="flex flex-col gap-2">
-            {d.investigate.length > 1 && <h3 className="text-[14px] font-semibold text-ink-2">{g.rule}</h3>}
+            {d.investigate.length > 1 && <h3 className="text-base font-semibold text-ink-2">{g.rule}</h3>}
             <Investigate items={g.guide} />
           </div>
         ))}
@@ -125,10 +125,10 @@ export default function IncidentDetail() {
           {d.rules_detail.map((r) => (
             <Link key={r.key} to={`/alerts/${r.org}/${r.uid}`} className="group">
               <Panel className="flex h-full flex-col gap-1.5 p-4 transition-colors group-hover:border-accent">
-                <div className="flex flex-wrap items-center gap-2"><Severity value={r.severity} /><span className="text-[12.5px] text-ink-3">{r.folder}</span></div>
+                <div className="flex flex-wrap items-center gap-2"><Severity value={r.severity} /><span className="text-sm text-ink-3">{r.folder}</span></div>
                 <span className="font-semibold">{r.title}</span>
-                <span className="text-[13px] text-ink-2">30 günde {r.fires} tetiklenme · ortanca {r.median ?? "—"} dk · bekleme {r.for}</span>
-                <span className="text-[12.5px] text-ink-3">Bildirim: {(d.routing[r.title] ?? []).map((c) => c.name).join(", ") || "—"}</span>
+                <span className="text-sm text-ink-2">30 günde {r.fires} tetiklenme · ortanca {r.median ?? "—"} dk · bekleme {r.for}</span>
+                <span className="text-sm text-ink-3">Bildirim: {(d.routing[r.title] ?? []).map((c) => c.name).join(", ") || "—"}</span>
               </Panel>
             </Link>
           ))}
@@ -140,16 +140,16 @@ export default function IncidentDetail() {
           <Panel className="divide-y divide-edge-soft">
             {d.findings.map((f, i) => (
               <div key={i} className="flex flex-col gap-1 p-3.5">
-                <span className="text-[12.5px] text-ink-3">{f.rule}</span>
+                <span className="text-sm text-ink-3">{f.rule}</span>
                 <span className="font-medium">{f.title}</span>
-                <span className="text-[13px] text-ink-2">{f.suggestion}</span>
+                <span className="text-sm text-ink-2">{f.suggestion}</span>
               </div>
             ))}
           </Panel>
         </Section>
       )}
 
-      <p className="text-[12.5px] text-ink-3">Olay kimliği başlangıç zamanından türetilir: {d.id} · {fmtDateTime(d.start)}</p>
+      <p className="text-sm text-ink-3">Olay kimliği başlangıç zamanından türetilir: {d.id} · {fmtDateTime(d.start)}</p>
     </>
   );
 }

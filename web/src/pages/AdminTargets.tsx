@@ -12,20 +12,20 @@ type Resp = { default: Def; defined: Record<string, unknown>; window_days: numbe
 type Form = { latency_ms: number; latency_target: number; availability: number; owner: string; note: string };
 
 const BUCKETS = [25, 50, 100, 250, 500, 750, 1000, 2500, 5000, 7500, 10000];
-const input = "rounded-md border border-edge bg-canvas px-2 py-1 text-[13px]";
+const input = "rounded-md border border-edge bg-canvas px-2 py-1 text-sm";
 
 function Fields({ f, set }: { f: Form; set: (f: Form) => void }) {
   return (
     <div className="grid gap-3 sm:grid-cols-3">
-      <label className="flex flex-col gap-1 text-[12.5px] text-ink-2">Hızlı yanıt sınırı
+      <label className="flex flex-col gap-1 text-sm text-ink-2">Hızlı yanıt sınırı
         <select className={input} value={f.latency_ms} onChange={(e) => set({ ...f, latency_ms: +e.target.value })}>
           {BUCKETS.map((b) => <option key={b} value={b}>{fmtNum(b)} ms</option>)}
         </select>
       </label>
-      <label className="flex flex-col gap-1 text-[12.5px] text-ink-2">Bu sınırın altında kalması gereken istek (%)
+      <label className="flex flex-col gap-1 text-sm text-ink-2">Bu sınırın altında kalması gereken istek (%)
         <input className={input} type="number" min={50} max={100} step={0.1} value={f.latency_target} onChange={(e) => set({ ...f, latency_target: +e.target.value })} />
       </label>
-      <label className="flex flex-col gap-1 text-[12.5px] text-ink-2">Hatasız yanıt (%)
+      <label className="flex flex-col gap-1 text-sm text-ink-2">Hatasız yanıt (%)
         <input className={input} type="number" min={50} max={100} step={0.01} value={f.availability} onChange={(e) => set({ ...f, availability: +e.target.value })} />
       </label>
     </div>
@@ -47,28 +47,28 @@ function Editor({ s, onDone }: { s: SloService; onDone: () => void }) {
     <div className="flex flex-col gap-3 rounded-md bg-canvas p-4">
       <Fields f={f} set={setF} />
       <div className="grid gap-3 sm:grid-cols-2">
-        <label className="flex flex-col gap-1 text-[12.5px] text-ink-2">Sahibi (ekip)
+        <label className="flex flex-col gap-1 text-sm text-ink-2">Sahibi (ekip)
           <input className={input} value={f.owner} maxLength={200} onChange={(e) => setF({ ...f, owner: e.target.value })} placeholder="ör. Ödeme ekibi" />
         </label>
-        <label className="flex flex-col gap-1 text-[12.5px] text-ink-2">Gerekçe
+        <label className="flex flex-col gap-1 text-sm text-ink-2">Gerekçe
           <input className={input} value={f.note} maxLength={200} onChange={(e) => setF({ ...f, note: e.target.value })} placeholder="ör. Cihaz ödemeleri dış servise bağlı, doğal olarak yavaş" />
         </label>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => save.mutate()} disabled={save.isPending} className="rounded-md bg-accent px-3 py-1.5 text-[13px] font-medium text-white disabled:opacity-60">Kaydet</button>
+        <button type="button" onClick={() => save.mutate()} disabled={save.isPending} className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60">Kaydet</button>
         {g?.latency_ms != null && (
           <button type="button" onClick={() => setF({ ...f, latency_ms: g.latency_ms!, latency_target: +((g.latency_target ?? 0.99) * 100).toFixed(1), availability: +((g.availability ?? t.availability) * 100).toFixed(2) })}
-            className="inline-flex items-center gap-1.5 rounded-md border border-edge px-3 py-1.5 text-[13px] text-ink-2 hover:text-ink">
+            className="inline-flex items-center gap-1.5 rounded-md border border-edge px-3 py-1.5 text-sm text-ink-2 hover:text-ink">
             <Wand2 size={13} /> Öneriyi doldur
           </button>
         )}
         {t.source === "tanımlı" && (
-          <button type="button" onClick={() => reset.mutate()} disabled={reset.isPending} className="inline-flex items-center gap-1.5 rounded-md border border-edge px-3 py-1.5 text-[13px] text-ink-2 hover:text-ink">
+          <button type="button" onClick={() => reset.mutate()} disabled={reset.isPending} className="inline-flex items-center gap-1.5 rounded-md border border-edge px-3 py-1.5 text-sm text-ink-2 hover:text-ink">
             <RotateCcw size={13} /> Varsayılana dön
           </button>
         )}
-        <button type="button" onClick={onDone} className="px-2 py-1.5 text-[13px] text-ink-3 hover:text-ink">Vazgeç</button>
-        {(save.error || reset.error) && <span className="text-[13px] text-crit">{((save.error || reset.error) as Error).message}</span>}
+        <button type="button" onClick={onDone} className="px-2 py-1.5 text-sm text-ink-3 hover:text-ink">Vazgeç</button>
+        {(save.error || reset.error) && <span className="text-sm text-crit">{((save.error || reset.error) as Error).message}</span>}
       </div>
     </div>
   );
@@ -87,17 +87,17 @@ function DefaultEditor({ d }: { d: Def }) {
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h3 className="font-semibold">Varsayılan hedef</h3>
-          <p className="text-[13px] text-ink-2">Özel hedefi olmayan bütün servisler bununla ölçülür: <b className="font-medium text-ink"><TargetText t={d} /></b></p>
+          <p className="text-sm text-ink-2">Özel hedefi olmayan bütün servisler bununla ölçülür: <b className="font-medium text-ink"><TargetText t={d} /></b></p>
         </div>
-        {!edit && <button type="button" onClick={() => setEdit(true)} className="inline-flex items-center gap-1.5 rounded-md border border-edge px-3 py-1.5 text-[13px] text-ink-2 hover:text-ink"><Pencil size={13} /> Değiştir</button>}
+        {!edit && <button type="button" onClick={() => setEdit(true)} className="inline-flex items-center gap-1.5 rounded-md border border-edge px-3 py-1.5 text-sm text-ink-2 hover:text-ink"><Pencil size={13} /> Değiştir</button>}
       </div>
       {edit && (
         <div className="flex flex-col gap-3 rounded-md bg-canvas p-4">
           <Fields f={f} set={setF} />
           <div className="flex items-center gap-2">
-            <button type="button" onClick={() => save.mutate()} disabled={save.isPending} className="rounded-md bg-accent px-3 py-1.5 text-[13px] font-medium text-white disabled:opacity-60">Kaydet</button>
-            <button type="button" onClick={() => setEdit(false)} className="px-2 py-1.5 text-[13px] text-ink-3 hover:text-ink">Vazgeç</button>
-            {save.error && <span className="text-[13px] text-crit">{(save.error as Error).message}</span>}
+            <button type="button" onClick={() => save.mutate()} disabled={save.isPending} className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60">Kaydet</button>
+            <button type="button" onClick={() => setEdit(false)} className="px-2 py-1.5 text-sm text-ink-3 hover:text-ink">Vazgeç</button>
+            {save.error && <span className="text-sm text-crit">{(save.error as Error).message}</span>}
           </div>
         </div>
       )}
@@ -116,13 +116,13 @@ export default function AdminTargets() {
 
   return (
     <div className="flex flex-col gap-5">
-      <p className="max-w-[80ch] text-[14px] text-ink-2">
+      <p className="max-w-[80ch] text-base text-ink-2">
         Servis hedefleri burada belirlenir; herkese açık sayfada sadece hedef ve gerçekleşen görünür. Öneri, son {d.window_days} günün gerçek performansına göre
         servisin tutturabileceği en iddialı standart seviyedir. Hedefi koymadan önce servisin sahibi ekiple konuşun. Her değişiklik denetim kaydına düşer.
       </p>
       <DefaultEditor d={d.default} />
       <Panel className="overflow-x-auto">
-        <table className="w-full min-w-[980px] text-[13.5px]">
+        <table className="w-full min-w-[980px] text-base">
           <thead><tr>
             <th className={th}>Servis</th><th className={th}>Durum</th><th className={th}>Mevcut hedef</th>
             <th className={thr}>Gerçekleşen</th><th className={th}>Öneri</th><th className={th} />
@@ -135,23 +135,23 @@ export default function AdminTargets() {
               return (
                 <Fragment key={s.service}>
                   <tr className={open === s.service ? "bg-edge-soft/40" : ""}>
-                    <td className={td}><div className="font-medium">{s.service}</div><div className="text-[12px] text-ink-3">{fmtNum(m?.requests)} istek</div></td>
+                    <td className={td}><div className="font-medium">{s.service}</div><div className="text-xs text-ink-3">{fmtNum(m?.requests)} istek</div></td>
                     <td className={td}><Pill tone={STATUS[s.status].tone}>{STATUS[s.status].label}</Pill></td>
-                    <td className={td + " text-[12.5px]"}>
+                    <td className={td + " text-sm"}>
                       <div>%{(s.target.latency_target * 100).toFixed(0)} · {fmtNum(s.target.latency_ms)} ms · {fmtPct(s.target.availability, 2)} hatasız</div>
                       <div className="mt-1 flex flex-wrap items-center gap-1.5"><SourcePill t={s.target} />{s.target.note && <span className="text-ink-3">{s.target.note}</span>}</div>
                     </td>
-                    <td className={tdn + " text-[12.5px]"}>
+                    <td className={tdn + " text-sm"}>
                       {m ? <><div>{fmtPct(m.latency, 1)} hızlı</div><div className="text-ink-3">{fmtPct(m.availability, 2)} hatasız</div></> : "—"}
                       {s.p95_ms != null && <div className="text-ink-3">p95 {fmtNum(s.p95_ms)} · p99 {fmtNum(s.p99_ms)} ms</div>}
                     </td>
-                    <td className={td + " text-[12.5px]"}>
+                    <td className={td + " text-sm"}>
                       {g?.latency_ms != null ? (
                         <span className={differs ? "text-ink" : "text-ink-3"}>%{((g.latency_target ?? 0.99) * 100).toFixed(0)} · {fmtNum(g.latency_ms)} ms · {fmtPct(g.availability ?? 0, 2)}{!differs && " (aynı)"}</span>
                       ) : <span className="text-ink-3">yeterli veri yok</span>}
                     </td>
                     <td className={td + " text-right"}>
-                      <button type="button" onClick={() => setOpen(open === s.service ? null : s.service)} className="inline-flex items-center gap-1 text-[12.5px] font-medium text-accent">
+                      <button type="button" onClick={() => setOpen(open === s.service ? null : s.service)} className="inline-flex items-center gap-1 text-sm font-medium text-accent">
                         <Pencil size={13} /> Düzenle
                       </button>
                     </td>

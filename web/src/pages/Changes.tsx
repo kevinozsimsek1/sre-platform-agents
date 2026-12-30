@@ -45,11 +45,11 @@ export default function Changes() {
     <>
       <PageHeader eyebrow="Değişiklik takibi" title="Prod'da ne değişti"
         actions={<Freshness at={d.fetched_at} busy={q.isFetching} onRefresh={() => qc.fetchQuery({ queryKey: ["changes"], queryFn: () => api("/changes?refresh=true") })} />}>
-        <p className="max-w-[78ch] text-[15px] text-ink-2">
+        <p className="max-w-[78ch] text-md text-ink-2">
           Prod cluster'ındaki yeni sürümler, geri almalar ve yeniden başlatmalar; her birinden sonraki bir saat içinde başlayan olaylar. Bir olay olduğunda ilk sorulan soru
           "son ne değişti?" olduğu için olay sayfalarında da bu bilgi görünür.
         </p>
-        <p className="max-w-[78ch] text-[13.5px] text-ink-3">
+        <p className="max-w-[78ch] text-base text-ink-3">
           Kaynak: Prometheus'taki pod kayıtları (kube-state-metrics), son {d.window_days} gün. Bir deployment'ın pod'larını açan ReplicaSet değiştiği an bir değişikliktir:
           image farklıysa yeni sürüm, aynıysa yeniden başlatma, daha eski bir ReplicaSet'e dönüldüyse geri alma. Ölçekleme değişiklik sayılmaz.
           "En az … beri" yazan yerlerde sürümün başlangıcı {d.window_days} günden eski olduğu için tam tarih bilinmiyor; gösterilen, görünen en eski kayıttır.
@@ -67,9 +67,9 @@ export default function Changes() {
       {d.rolled_back.length > 0 && (
         <Panel className="flex items-start gap-3 border-warn/40 p-4">
           <Undo2 size={18} className="mt-0.5 shrink-0 text-warn" />
-          <div className="flex flex-col gap-1.5 text-[14px]">
+          <div className="flex flex-col gap-1.5 text-base">
             <b className="font-semibold">{d.rolled_back.length} deployment şu an en son sürümünü değil, daha eski bir ReplicaSet'i çalıştırıyor (geri alınmış durumda)</b>
-            <ul className="flex flex-col gap-1 font-mono text-[12.5px] text-ink-2">
+            <ul className="flex flex-col gap-1 font-mono text-sm text-ink-2">
               {d.rolled_back.map((r) => (
                 <li key={r.namespace + r.deployment}>
                   <span className="text-ink-3">{r.namespace}/</span><span className="font-medium text-ink">{r.deployment}</span>
@@ -77,7 +77,7 @@ export default function Changes() {
                 </li>
               ))}
             </ul>
-            <p className="text-ink-2">Kontrol: <code className="font-mono text-[12.5px]">kubectl -n &lt;ns&gt; rollout history deployment/&lt;ad&gt;</code></p>
+            <p className="text-ink-2">Kontrol: <code className="font-mono text-sm">kubectl -n &lt;ns&gt; rollout history deployment/&lt;ad&gt;</code></p>
           </div>
         </Panel>
       )}
@@ -85,7 +85,7 @@ export default function Changes() {
       {d.schedules.length > 0 && (
         <Panel className="flex items-start gap-3 border-warn/40 p-4">
           <CalendarClock size={18} className="mt-0.5 shrink-0 text-warn" />
-          <div className="flex flex-col gap-1.5 text-[14px]">
+          <div className="flex flex-col gap-1.5 text-base">
             {d.schedules.map((s) => (
               <p key={s.time}>
                 <b className="font-semibold">Her gün {s.time}'de {s.deployments} deployment yeniden başlatılıyor</b>
@@ -96,9 +96,9 @@ export default function Changes() {
               Bu büyük ihtimalle zamanlanmış bir iş (CronJob ya da pipeline). Aynı saat aralığında tetiklenen alert'ler (ör. sabah 07'deki yığılma) bununla
               ilgili olabilir. Gerekli değilse kaldırmak hem alert gürültüsünü hem de pod'ların gereksiz yere soğuk başlamasını azaltır.
             </p>
-            <details className="text-[13px] text-ink-2">
+            <details className="text-sm text-ink-2">
               <summary className="cursor-pointer">Hangi deployment'lar</summary>
-              <p className="mt-1.5 font-mono text-[12px] leading-relaxed">{d.schedules[0].names.join(", ")}</p>
+              <p className="mt-1.5 font-mono text-xs leading-relaxed">{d.schedules[0].names.join(", ")}</p>
             </details>
           </div>
         </Panel>
@@ -108,15 +108,15 @@ export default function Changes() {
         <div className="flex flex-wrap items-center gap-2">
           {([["all", "Hepsi"], ["release", "Sadece sürüm değişiklikleri"], ["incident", "Sonrasında olay olanlar"]] as const).map(([k, l]) => (
             <button key={k} type="button" onClick={() => setFilter(k)}
-              className={`rounded-md border px-2.5 py-1 text-[13px] ${filter === k ? "border-accent bg-accent-soft text-accent" : "border-edge text-ink-2"}`}>{l}</button>
+              className={`rounded-md border px-2.5 py-1 text-sm ${filter === k ? "border-accent bg-accent-soft text-accent" : "border-edge text-ink-2"}`}>{l}</button>
           ))}
-          <label className="ml-1 flex items-center gap-2 text-[13px] text-ink-2">
+          <label className="ml-1 flex items-center gap-2 text-sm text-ink-2">
             <input id="ch-sched" type="checkbox" checked={hideScheduled} onChange={(e) => setHideScheduled(e.target.checked)} /> Günlük zamanlı restart'ları gizle
           </label>
         </div>
         {days.length === 0 ? <Empty>Bu filtreyle değişiklik yok.</Empty> : days.map(([day, list]) => (
           <div key={day} className="flex flex-col gap-2.5">
-            <h3 className="text-[13px] font-semibold tracking-wide text-ink-3 uppercase">{day}</h3>
+            <h3 className="text-sm font-semibold tracking-wide text-ink-3 uppercase">{day}</h3>
             {list.map((b) => <ChangeBatchCard key={b.id} b={b} />)}
           </div>
         ))}

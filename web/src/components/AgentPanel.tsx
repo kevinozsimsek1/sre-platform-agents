@@ -54,7 +54,7 @@ export default function AgentPanel({ kind, refId, agents, suggestion, initial, e
         <span className="grid size-9 shrink-0 place-items-center rounded-md bg-accent-soft text-accent"><Sparkles size={18} /></span>
         <div className="flex min-w-0 flex-col gap-0.5">
           <h3 className="font-semibold">{title}</h3>
-          <p className="text-[13px] text-ink-2">
+          <p className="text-sm text-ink-2">
             Portal alert'in bağlamını (sorgu, eşik, seriler, zaman aralığı, bulgular) toplayıp agent'a gönderir. Agent'lar GPU node açıkken çalışır.
           </p>
         </div>
@@ -69,16 +69,16 @@ export default function AgentPanel({ kind, refId, agents, suggestion, initial, e
               role="radio"
               aria-checked={agent === a.id}
               onClick={() => setAgent(a.id)}
-              className={`flex items-center gap-2 rounded-md border px-3 py-1.5 text-[13px] ${agent === a.id ? "border-accent bg-accent-soft text-accent" : "border-edge text-ink-2 hover:text-ink"}`}
+              className={`flex items-center gap-2 rounded-md border px-3 py-1.5 text-sm ${agent === a.id ? "border-accent bg-accent-soft text-accent" : "border-edge text-ink-2 hover:text-ink"}`}
               title={a.description}
             >
               <Bot size={14} /> {a.label}
-              {suggestion?.agent === a.id && <span className="rounded bg-panel px-1.5 text-[10.5px] font-semibold text-accent">önerilen</span>}
+              {suggestion?.agent === a.id && <span className="rounded bg-panel px-1.5 text-2xs font-semibold text-accent">önerilen</span>}
             </button>
           ))}
         </div>
-        {suggestion && <p className="text-[12.5px] text-ink-3">{suggestion.reason}</p>}
-        {episode && <p className="text-[12.5px] text-ink-2">Odak: {episode.series} · {fmtDateTime(episode.start)} tetiklenmesi</p>}
+        {suggestion && <p className="text-sm text-ink-3">{suggestion.reason}</p>}
+        {episode && <p className="text-sm text-ink-2">Odak: {episode.series} · {fmtDateTime(episode.start)} tetiklenmesi</p>}
         <label className="sr-only" htmlFor={`q-${kind}-${refId}`}>Ek soru</label>
         <textarea
           id={`q-${kind}-${refId}`}
@@ -100,7 +100,7 @@ export default function AgentPanel({ kind, refId, agents, suggestion, initial, e
             {running || run.isPending ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />}
             {running ? `${label(running.agent)} araştırıyor…` : `${label(agent)} ile araştır`}
           </button>
-          {run.error && <span className="text-[13px] text-crit">{(run.error as Error).message}</span>}
+          {run.error && <span className="text-sm text-crit">{(run.error as Error).message}</span>}
         </div>
       </div>
 
@@ -108,13 +108,13 @@ export default function AgentPanel({ kind, refId, agents, suggestion, initial, e
         <div className="flex flex-col gap-3 border-t border-edge-soft pt-3">
           {q.data!.items.map((r, i) => (
             <article key={r.started} className="flex flex-col gap-2">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-ink-3">
+              <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-ink-3">
                 <Pill tone={r.status === "ok" ? "good" : "crit"}>{r.status === "ok" ? "tamamlandı" : "hata"}</Pill>
                 <span>{label(r.agent)}</span>·<span>{fmtDateTime(r.started)}</span>
                 {r.seconds != null && <><span>·</span><span>{r.seconds} sn</span></>}
                 {r.by && <><span>·</span><span>{r.by}</span></>}
               </div>
-              {r.question && <p className="text-[13px] text-ink-2">Soru: {r.question}</p>}
+              {r.question && <p className="text-sm text-ink-2">Soru: {r.question}</p>}
               {r.status === "ok" && r.report ? (
                 <AgentReportView
                   report={r.report}
@@ -125,12 +125,12 @@ export default function AgentPanel({ kind, refId, agents, suggestion, initial, e
                   confirmed={verdict.data ? { cause: verdict.data.cause, by: verdict.data.confirmed_by, at: verdict.data.confirmed_at } : null}
                 />
               ) : r.status === "ok" ? (
-                <div className="rounded-md bg-canvas px-3.5 py-3 text-[14px] leading-relaxed whitespace-pre-wrap">{r.text}</div>
+                <div className="rounded-md bg-canvas px-3.5 py-3 text-base leading-relaxed whitespace-pre-wrap">{r.text}</div>
               ) : (
-                <div className="rounded-md bg-crit-soft px-3.5 py-2.5 text-[13.5px] text-crit">{r.error}</div>
+                <div className="rounded-md bg-crit-soft px-3.5 py-2.5 text-base text-crit">{r.error}</div>
               )}
               {r.tools && r.tools.length > 0 && (
-                <div className="flex flex-wrap items-center gap-1.5 text-[12px] text-ink-3">
+                <div className="flex flex-wrap items-center gap-1.5 text-xs text-ink-3">
                   <Wrench size={12} /> {r.tools.join(", ")}
                 </div>
               )}

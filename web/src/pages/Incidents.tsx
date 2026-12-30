@@ -39,7 +39,7 @@ export default function Incidents() {
     <>
       <PageHeader eyebrow="Alert analizleri" title="Olaylar ve analiz"
         actions={<Freshness at={d.fetched_at} busy={q.isFetching} onRefresh={() => qc.fetchQuery({ queryKey: ["incidents"], queryFn: () => api("/incidents?refresh=true") })} />}>
-        <p className="max-w-[76ch] text-[15px] text-ink-2">
+        <p className="max-w-[76ch] text-md text-ink-2">
           Birbirine {d.gap_min} dakikadan yakın tetiklenen alert'ler tek olay olarak gruplanır; nöbetçi 10 alert değil, 1 olay yaşar.
           Bir olaya tıklayınca zaman çizelgesi, ilgili kurallar, nereden bakılacağı ve agent analizi açılır.
         </p>
@@ -55,29 +55,29 @@ export default function Incidents() {
 
       <div className="flex flex-wrap items-center gap-2">
         {[1, 7, 30].map((n) => (
-          <button key={n} type="button" onClick={() => setDays(n)} className={`rounded-md border px-2.5 py-1 text-[13px] ${days === n ? "border-accent bg-accent-soft text-accent" : "border-edge text-ink-2"}`}>
+          <button key={n} type="button" onClick={() => setDays(n)} className={`rounded-md border px-2.5 py-1 text-sm ${days === n ? "border-accent bg-accent-soft text-accent" : "border-edge text-ink-2"}`}>
             Son {n === 1 ? "24 saat" : `${n} gün`}
           </button>
         ))}
-        <select id="inc-sev" value={sev} onChange={(e) => setSev(e.target.value)} className="rounded-md border border-edge bg-panel px-2.5 py-1 text-[13px]">
+        <select id="inc-sev" value={sev} onChange={(e) => setSev(e.target.value)} className="rounded-md border border-edge bg-panel px-2.5 py-1 text-sm">
           <option value="">Tüm seviyeler</option><option value="critical">critical</option><option value="warning">warning</option>
         </select>
-        <select id="inc-when" value={when} onChange={(e) => setWhen(e.target.value)} className="rounded-md border border-edge bg-panel px-2.5 py-1 text-[13px]">
+        <select id="inc-when" value={when} onChange={(e) => setWhen(e.target.value)} className="rounded-md border border-edge bg-panel px-2.5 py-1 text-sm">
           <option value="">Her zaman</option><option value="work">Mesai içi</option><option value="off">Mesai dışı</option><option value="night">Gece (00–07)</option>
         </select>
         {team.length > 0 && (
-          <select id="inc-who" value={who} onChange={(e) => setWho(e.target.value)} className="rounded-md border border-edge bg-panel px-2.5 py-1 text-[13px]">
+          <select id="inc-who" value={who} onChange={(e) => setWho(e.target.value)} className="rounded-md border border-edge bg-panel px-2.5 py-1 text-sm">
             <option value="">Herkes</option><option value="-">Atanmamış</option>
             {team.map((n) => <option key={n} value={n}>{n}</option>)}
           </select>
         )}
-        <label className="flex items-center gap-2 text-[13px] text-ink-2">
+        <label className="flex items-center gap-2 text-sm text-ink-2">
           <input id="inc-noise" type="checkbox" checked={hideNoise} onChange={(e) => setHideNoise(e.target.checked)} /> Bilinen gürültüyü gizle
         </label>
       </div>
 
       <Panel className="overflow-x-auto">
-        <table className="w-full min-w-[960px] text-[13.5px]">
+        <table className="w-full min-w-[960px] text-base">
           <thead><tr><th className={th}>Başlangıç</th><th className={thr}>Süre</th><th className={th}>Seviye</th><th className={th}>Kurallar</th><th className={thr}>Alert</th><th className={th}>Not</th>{team.length > 0 && <th className={th}>Kimde</th>}</tr></thead>
           <tbody className="divide-y divide-edge-soft">
             {items.map((i) => (
@@ -88,7 +88,7 @@ export default function Incidents() {
                 <td className={td}>
                   <div className="flex flex-col gap-0.5">
                     {i.rules.slice(0, 3).map((r) => <span key={r.key} className="truncate">{r.title}</span>)}
-                    {i.rules.length > 3 && <span className="text-[12px] text-ink-3">+{i.rules.length - 3} kural daha</span>}
+                    {i.rules.length > 3 && <span className="text-xs text-ink-3">+{i.rules.length - 3} kural daha</span>}
                   </div>
                 </td>
                 <td className={tdn}>{i.episodes}</td>

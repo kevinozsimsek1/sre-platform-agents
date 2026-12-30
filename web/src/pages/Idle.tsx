@@ -56,28 +56,28 @@ function Row({ r, max }: { r: IdleResource; max: number }) {
             {has && (open ? <ChevronDown size={13} className="mt-1 shrink-0" /> : <ChevronRight size={13} className="mt-1 shrink-0" />)}
             <span className="flex min-w-0 flex-col">
               <span className="font-medium break-words">{r.name}</span>
-              <span className="font-mono text-[11.5px] text-ink-3 break-all">{r.id}</span>
+              <span className="font-mono text-xs text-ink-3 break-all">{r.id}</span>
             </span>
           </button>
           <span className="flex flex-wrap items-center gap-1.5 pt-1 pl-5">
             {r.flags.map((f) => <Flag key={f} code={f} />)}
             {has && !open && (
-              <button type="button" onClick={() => setOpen(true)} className="text-[12px] font-medium text-accent">
+              <button type="button" onClick={() => setOpen(true)} className="text-xs font-medium text-accent">
                 ne içeriyor?
               </button>
             )}
           </span>
         </td>
         <td className={td}>
-          <span className="text-[12.5px]">{KIND[r.kind] ?? r.kind}</span>
-          {r.detail && <div className="text-[11.5px] text-ink-3">{r.detail}</div>}
+          <span className="text-sm">{KIND[r.kind] ?? r.kind}</span>
+          {r.detail && <div className="text-xs text-ink-3">{r.detail}</div>}
         </td>
         <td className={td}>
-          <span className="font-mono text-[12px]">{r.region}</span>
-          <div className="text-[11.5px] text-ink-3">{r.account}</div>
+          <span className="font-mono text-xs">{r.region}</span>
+          <div className="text-xs text-ink-3">{r.account}</div>
         </td>
         <td className={`${td} max-w-[320px]`}>
-          <span className="text-[12.5px] text-ink-2">{r.evidence ?? "—"}</span>
+          <span className="text-sm text-ink-2">{r.evidence ?? "—"}</span>
         </td>
         <td className={td}><div className="w-16"><Bar value={r.usd_month} max={max} tone={r.usd_month > max * 0.3 ? "crit" : "accent"} /></div></td>
         <td className={tdn}>
@@ -97,19 +97,19 @@ function Row({ r, max }: { r: IdleResource; max: number }) {
         <tr>
           <td className={`${td} bg-canvas`} colSpan={6}>
             <div className="flex flex-col gap-2">
-              {r.note && <p className="text-[13px] text-ink-2">{r.note}</p>}
+              {r.note && <p className="text-sm text-ink-2">{r.note}</p>}
               {(r.contents?.length ?? 0) > 0 && (
-                <dl className="grid gap-x-4 gap-y-1.5 text-[12.5px] sm:grid-cols-[minmax(0,13rem)_1fr]">
+                <dl className="grid gap-x-4 gap-y-1.5 text-sm sm:grid-cols-[minmax(0,13rem)_1fr]">
                   {r.contents!.map((c, i) => (
                     <div key={i} className="contents">
                       <dt className="text-ink-3">{c.label}</dt>
-                      <dd className="font-mono text-[12px] break-words">{c.value}</dd>
+                      <dd className="font-mono text-xs break-words">{c.value}</dd>
                     </div>
                   ))}
                 </dl>
               )}
-              {r.since && <p className="text-[12px] text-ink-3">Oluşturulma: {fmtDate(Date.parse(r.since))}</p>}
-              {r.basis && <p className="text-[12px] text-ink-3">Tutarın dayanağı: {r.basis}.</p>}
+              {r.since && <p className="text-xs text-ink-3">Oluşturulma: {fmtDate(Date.parse(r.since))}</p>}
+              {r.basis && <p className="text-xs text-ink-3">Tutarın dayanağı: {r.basis}.</p>}
             </div>
           </td>
         </tr>
@@ -147,18 +147,18 @@ export default function Idle() {
         <PageHeader eyebrow="Maliyet" title="Kaynak denetimi" />
         <Panel className="flex items-start gap-3 border-warn/40 p-4">
           <TriangleAlert size={18} className="mt-0.5 shrink-0 text-warn" />
-          <div className="flex flex-col gap-1 text-[14px]">
+          <div className="flex flex-col gap-1 text-base">
             <b className="font-semibold">Tarama yapılamadı.</b>
             <p className="text-ink-2">{d.reason}</p>
             <p className="text-ink-2">
-              Portala <span className="font-mono text-[12.5px]">ce:GetCostAndUsage</span>,{" "}
-              <span className="font-mono text-[12.5px]">ec2:Describe*</span>,{" "}
-              <span className="font-mono text-[12.5px]">elasticloadbalancing:Describe*</span>,{" "}
-              <span className="font-mono text-[12.5px]">ecs:Describe*</span>,{" "}
-              <span className="font-mono text-[12.5px]">rds:DescribeDBInstances</span> ve{" "}
-              <span className="font-mono text-[12.5px]">cloudwatch:GetMetricData</span> okuma yetkisi gerekiyor.
-              Birden çok hesabı taramak için <span className="font-mono text-[12.5px]">IDLE_AWS_ACCOUNTS</span>{" "}
-              değişkenine <span className="font-mono text-[12.5px]">etiket=profil</span> çiftleri verilir.
+              Portala <span className="font-mono text-sm">ce:GetCostAndUsage</span>,{" "}
+              <span className="font-mono text-sm">ec2:Describe*</span>,{" "}
+              <span className="font-mono text-sm">elasticloadbalancing:Describe*</span>,{" "}
+              <span className="font-mono text-sm">ecs:Describe*</span>,{" "}
+              <span className="font-mono text-sm">rds:DescribeDBInstances</span> ve{" "}
+              <span className="font-mono text-sm">cloudwatch:GetMetricData</span> okuma yetkisi gerekiyor.
+              Birden çok hesabı taramak için <span className="font-mono text-sm">IDLE_AWS_ACCOUNTS</span>{" "}
+              değişkenine <span className="font-mono text-sm">etiket=profil</span> çiftleri verilir.
             </p>
           </div>
         </Panel>
@@ -176,7 +176,7 @@ export default function Idle() {
       <PageHeader eyebrow="Maliyet" title="Kaynak denetimi"
         actions={<Freshness at={d.fetched_at} busy={q.isFetching}
           onRefresh={() => qc.fetchQuery({ queryKey: ["idle"], queryFn: () => api("/idle?refresh=true") })} />}>
-        <p className="max-w-[82ch] text-[15px] text-ink-2">
+        <p className="max-w-[82ch] text-md text-ink-2">
           Buradaki soru "fatura kaç" değil, <b className="font-semibold">"bu şey kullanılıyor mu"</b>.
           İsraf ana bölgede değil, bir kez kurulup unutulmuş hesap-bölge çiftinde birikir; o yüzden tarama
           bütün hesapları ve bütün bölgeleri kapsar. Her satırda kararı veren ölçüm yazılı — ölçüm yoksa
@@ -207,13 +207,13 @@ export default function Idle() {
       {s.away.length > 0 && (
         <Panel className="flex items-start gap-3 border-warn/40 p-4">
           <TriangleAlert size={18} className="mt-0.5 shrink-0 text-warn" />
-          <div className="flex min-w-0 flex-col gap-1.5 text-[14px]">
+          <div className="flex min-w-0 flex-col gap-1.5 text-base">
             <b className="font-semibold">Ana bölge dışında ayda {usd(s.away_usd)} harcanıyor</b>
             <p className="text-ink-2">
               {s.away.slice(0, 4).map((a, i) => (
                 <span key={`${a.account}/${a.region}`}>
                   {i > 0 && " · "}
-                  <span className="font-mono text-[13px]">{a.region}</span> ({a.account}) {usd(a.usd)}
+                  <span className="font-mono text-sm">{a.region}</span> ({a.account}) {usd(a.usd)}
                 </span>
               ))}
               {s.away.length > 4 && ` · ve ${s.away.length - 4} bölge daha`}
@@ -230,15 +230,15 @@ export default function Idle() {
         {d.accounts.map((a) => (
           <Panel key={a.label} className="overflow-x-auto">
             <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-edge px-4 py-2.5">
-              <span className="text-[14px] font-semibold">
+              <span className="text-base font-semibold">
                 {a.label}
-                {a.account && <span className="pl-2 font-mono text-[12px] font-normal text-ink-3">{a.account}</span>}
+                {a.account && <span className="pl-2 font-mono text-xs font-normal text-ink-3">{a.account}</span>}
               </span>
-              <span className="text-[12.5px] text-ink-3">
+              <span className="text-sm text-ink-3">
                 {a.month} toplamı {usd(a.usd_last_full)} · ana bölge <span className="font-mono">{a.home_region}</span>
               </span>
             </div>
-            <table className="w-full min-w-[640px] text-[13.5px]">
+            <table className="w-full min-w-[640px] text-base">
               <thead>
                 <tr>
                   <th className={th}>Bölge</th>
@@ -252,15 +252,15 @@ export default function Idle() {
                 {a.regions.filter((r) => r.usd_last_full >= 0.01).map((r) => (
                   <tr key={r.region}>
                     <td className={td}>
-                      <span className="font-mono text-[12.5px]">{r.region}</span>
-                      {r.region !== a.home_region && <div className="text-[11.5px] text-warn">ana bölge değil</div>}
+                      <span className="font-mono text-sm">{r.region}</span>
+                      {r.region !== a.home_region && <div className="text-xs text-warn">ana bölge değil</div>}
                     </td>
                     <td className={tdn}><b>{usd(r.usd_last_full)}</b></td>
                     <td className={tdn}>{usd(r.usd_current)}</td>
-                    <td className={`${td} text-[12px] text-ink-2`}>
+                    <td className={`${td} text-xs text-ink-2`}>
                       {r.items.slice(0, 3).map((i) => (
                         <div key={i.usage_type} className="truncate">
-                          <span className="font-mono text-[11.5px]">{i.usage_type}</span> {usd(i.cost)}
+                          <span className="font-mono text-xs">{i.usage_type}</span> {usd(i.cost)}
                         </div>
                       ))}
                     </td>
@@ -272,7 +272,7 @@ export default function Idle() {
               </tbody>
             </table>
             {a.other_regions_usd > 0 && (
-              <p className="px-4 py-2 text-[12px] text-ink-3">
+              <p className="px-4 py-2 text-xs text-ink-3">
                 Listelenmeyen diğer bölgeler toplam {usd(a.other_regions_usd)}.
               </p>
             )}
@@ -301,7 +301,7 @@ export default function Idle() {
 
         {shown.length === 0 ? <Empty>Bu filtreyle kaynak yok.</Empty> : (
           <Panel className="overflow-x-auto">
-            <table className="w-full min-w-[1000px] text-[13.5px]">
+            <table className="w-full min-w-[1000px] text-base">
               <thead>
                 <tr>
                   <th className={th}>Kaynak</th>
@@ -330,7 +330,7 @@ export default function Idle() {
       </Section>
 
       <Section title="Nasıl okunur">
-        <Panel className="flex flex-col gap-2 p-4 text-[14px]">
+        <Panel className="flex flex-col gap-2 p-4 text-base">
           <ol className="flex list-decimal flex-col gap-2 pl-5 text-ink-2">
             <li>
               <b className="font-medium text-ink">Kırmızı etiketler ölçülmüş olanlar.</b> "Bağlı değil",
@@ -352,7 +352,7 @@ export default function Idle() {
               NAT'ı kaldırmak düşürür.
             </li>
           </ol>
-          <p className="text-[13px] text-ink-3">
+          <p className="text-sm text-ink-3">
             Tarama hesap başına tek Cost Explorer isteğidir ($0,01); geri kalan her çağrı ücretsiz
             describe'dır. Günde bir yenilenir. Portal hiçbir kaynağı silmez ya da değiştirmez, yalnızca gösterir.
           </p>

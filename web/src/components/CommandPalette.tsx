@@ -90,9 +90,9 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
               else if (e.key === "Escape") onClose();
             }}
             placeholder="Kural, servis ya da olay ara…"
-            className="h-12 min-w-0 flex-1 bg-transparent text-[15px] outline-none placeholder:text-ink-3"
+            className="h-12 min-w-0 flex-1 bg-transparent text-md outline-none placeholder:text-ink-3"
           />
-          <kbd className="rounded border border-edge px-1.5 font-mono text-[11px] text-ink-3">esc</kbd>
+          <kbd className="rounded border border-edge px-1.5 font-mono text-2xs text-ink-3">esc</kbd>
         </div>
         <ul ref={listRef} className="max-h-[55vh] overflow-y-auto py-1.5">
           {results.length === 0 && (
@@ -103,7 +103,7 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
             lastGroup = it.group;
             return (
               <li key={it.group + it.to}>
-                {head && <div className="px-4 pt-2.5 pb-1 text-[11px] font-semibold tracking-wider text-ink-3 uppercase">{head}</div>}
+                {head && <div className="px-4 pt-2.5 pb-1 text-2xs font-semibold tracking-wider text-ink-3 uppercase">{head}</div>}
                 <button
                   type="button"
                   data-i={i}
@@ -113,14 +113,14 @@ export default function CommandPalette({ open, onClose }: { open: boolean; onClo
                 >
                   <span className={i === sel ? "text-accent" : "text-ink-3"}>{it.icon}</span>
                   <span className="min-w-0 flex-1 truncate">{it.label}</span>
-                  {it.hint && <span className="shrink-0 text-[12px] text-ink-3">{it.hint}</span>}
+                  {it.hint && <span className="shrink-0 text-xs text-ink-3">{it.hint}</span>}
                   {i === sel && <CornerDownLeft size={13} className="shrink-0 text-ink-3" />}
                 </button>
               </li>
             );
           })}
         </ul>
-        <div className="flex gap-4 border-t border-edge px-4 py-2 text-[11.5px] text-ink-3">
+        <div className="flex gap-4 border-t border-edge px-4 py-2 text-xs text-ink-3">
           <span><kbd className="font-mono">↑ ↓</kbd> gez</span><span><kbd className="font-mono">enter</kbd> aç</span><span><kbd className="font-mono">esc</kbd> kapat</span>
         </div>
       </div>

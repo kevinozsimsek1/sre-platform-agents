@@ -1,90 +1,168 @@
 @import "tailwindcss";
 
-/* Portal renk ve font token'ları.
-   Tema <html data-theme="light|dark|blue"> ile seçilir; attribute yoksa işletim sisteminin ayarı izlenir. */
+/* Portal tasarım sistemi.
+   Tema <html data-theme="light|dark|blue"> ile seçilir; attribute yoksa işletim sisteminin ayarı izlenir.
+
+   Buradaki ölçekler bağlayıcıdır: bileşenlerde keyfi px değeri (text-[13px] gibi) kullanılmaz.
+   Sebebi ölçülmüş bir sorun: ölçek kurulmadan önce kod tabanında 16 ayrı font boyutu vardı ve
+   12px/12.5px/13px/13.5px yan yana duruyordu. Gözle seçilen boyut, arayüzü dağınık gösteriyor. */
 @theme {
   --font-sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
 
+  /* --- Tipografik ölçek (8 basamak) ---------------------------------------
+     Yoğun bir operasyon konsolu için Tailwind varsayılanından bir tık küçük.
+     İsimler Tailwind'inkiyle aynı, böylece text-sm her yerde çalışır. */
+  --text-2xs: 0.6875rem;          /* 11px - rozet, tablo başlığı */
+  --text-2xs--line-height: 1.45;
+  --text-xs: 0.75rem;             /* 12px - yardımcı metin, dipnot */
+  --text-xs--line-height: 1.5;
+  --text-sm: 0.8125rem;           /* 13px - tablo hücresi, yoğun arayüz metni */
+  --text-sm--line-height: 1.55;
+  --text-base: 0.875rem;          /* 14px - gövde */
+  --text-base--line-height: 1.6;
+  --text-md: 0.9375rem;           /* 15px - vurgulu gövde */
+  --text-md--line-height: 1.55;
+  --text-lg: 1.0625rem;           /* 17px - bölüm başlığı */
+  --text-lg--line-height: 1.4;
+  --text-xl: 1.375rem;            /* 22px - sayfa başlığı */
+  --text-xl--line-height: 1.25;
+  --text-2xl: 1.75rem;            /* 28px - gösterge rakamı */
+  --text-2xl--line-height: 1.15;
+
+  /* --- Köşe yarıçapı ------------------------------------------------------
+     Kurumsal konsollarda dar yarıçap daha "araç", geniş yarıçap daha "pazarlama"
+     durur. Hap şekli yalnız rozetlerde (rounded-full). */
+  --radius-sm: 0.25rem;
+  --radius-md: 0.375rem;
+  --radius-lg: 0.5rem;
+  --radius-xl: 0.75rem;
+
   /* Açık (beyaz) tema: varsayılan değerler */
-  --color-canvas: #f6f7f9;
+  --color-canvas: #f4f6f8;
   --color-panel: #ffffff;
-  --color-edge: #e1e5ea;
-  --color-edge-soft: #eef1f4;
-  --color-ink: #13171c;
-  --color-ink-2: #4b5560;
-  --color-ink-3: #737c87;
-  --color-accent: #2a78d6;
-  --color-accent-soft: #e6f0fb;
+  --color-raised: #fbfcfd;        /* panel içinde bir kademe yukarısı */
+  --color-sunken: #f1f4f7;        /* panel içinde bir kademe aşağısı */
+  --color-edge: #dde2e8;
+  --color-edge-soft: #eceff3;
+  --color-edge-strong: #c6ced8;   /* tablo başlığı altı, ayırıcı */
+  --color-ink: #10141a;
+  --color-ink-2: #49535f;
+  --color-ink-3: #6f7883;
+  --color-accent: #1f6fd0;
+  --color-accent-soft: #e7f0fb;
+  --color-accent-ink: #ffffff;    /* vurgu zemini üzerindeki yazı */
+  --color-ring: #1f6fd0;
   --color-series-2: #eb6834;
-  --color-crit: #c63535;
-  --color-crit-soft: #fdeaea;
-  --color-warn: #9a6800;
-  --color-warn-soft: #fff3d4;
-  --color-good: #0b7d0b;
-  --color-good-soft: #e4f5e4;
+  --color-crit: #c0392f;
+  --color-crit-soft: #fdeceb;
+  --color-warn: #8f6200;
+  --color-warn-soft: #fff4d6;
+  --color-good: #0a7334;
+  --color-good-soft: #e3f5ea;
+
+  /* --- Yükseklik ----------------------------------------------------------
+     Açık temada gölge koyu ve çok yumuşak; her temada ayrıca tanımlanır çünkü
+     koyu zeminde siyah gölge görünmez, orada ince bir üst ışık daha iyi iş görür. */
+  --shadow-xs: 0 1px 2px -1px oklch(0% 0 0 / 0.07), 0 1px 1px -1px oklch(0% 0 0 / 0.04);
+  --shadow-sm: 0 1px 3px -1px oklch(0% 0 0 / 0.09), 0 2px 6px -2px oklch(0% 0 0 / 0.06);
+  --shadow-md: 0 2px 6px -2px oklch(0% 0 0 / 0.10), 0 6px 16px -4px oklch(0% 0 0 / 0.08);
+  --shadow-lg: 0 8px 24px -6px oklch(0% 0 0 / 0.14), 0 2px 8px -2px oklch(0% 0 0 / 0.08);
 }
 
 @layer base {
+  /* Yerel form denetimleri de tema rengini kullansın; yoksa tarayıcı
+     varsayılanı (koyu temalarda kahverengimsi bir kare) ortaya çıkıyor. */
+  input[type="checkbox"], input[type="radio"], progress, input[type="range"] {
+    accent-color: var(--color-accent);
+  }
+
   :root[data-theme="dark"] {
-    --color-canvas: #111316;
-    --color-panel: #181b1f;
-    --color-edge: #2c3138;
-    --color-edge-soft: #22262b;
-    --color-ink: #eef0f2;
-    --color-ink-2: #b3bac2;
-    --color-ink-3: #8a929b;
-    --color-accent: #3987e5;
-    --color-accent-soft: #172a42;
+    --color-canvas: #0f1115;
+    --color-panel: #161a1f;
+    --color-raised: #1c2128;
+    --color-sunken: #121519;
+    --color-edge: #2a3038;
+    --color-edge-soft: #20252c;
+    --color-edge-strong: #3a424d;
+    --color-ink: #eceff2;
+    --color-ink-2: #aeb6c0;
+    --color-ink-3: #848d98;
+    --color-accent: #4b94ec;
+    --color-accent-soft: #15283f;
+    --color-accent-ink: #06182b;
+    --color-ring: #4b94ec;
     --color-series-2: #d95926;
-    --color-crit: #e66767;
-    --color-crit-soft: #3a1c1c;
-    --color-warn: #f0b429;
-    --color-warn-soft: #3a2f12;
-    --color-good: #4cc24c;
-    --color-good-soft: #173117;
+    --color-crit: #e97171;
+    --color-crit-soft: #371b1c;
+    --color-warn: #e8b23a;
+    --color-warn-soft: #352c12;
+    --color-good: #4fc272;
+    --color-good-soft: #14301f;
+    --shadow-xs: 0 1px 2px -1px oklch(0% 0 0 / 0.5);
+    --shadow-sm: 0 1px 3px -1px oklch(0% 0 0 / 0.55), 0 2px 8px -3px oklch(0% 0 0 / 0.4);
+    --shadow-md: 0 4px 12px -3px oklch(0% 0 0 / 0.55), 0 8px 24px -8px oklch(0% 0 0 / 0.45);
+    --shadow-lg: 0 12px 34px -8px oklch(0% 0 0 / 0.65), 0 4px 12px -4px oklch(0% 0 0 / 0.5);
     color-scheme: dark;
   }
 
   /* Mavi tema: lacivert zemin, açık mavi vurgu */
   :root[data-theme="blue"] {
-    --color-canvas: #0b1730;
-    --color-panel: #102142;
+    --color-canvas: #091530;
+    --color-panel: #0f2042;
+    --color-raised: #152a52;
+    --color-sunken: #0b1a38;
     --color-edge: #22396a;
     --color-edge-soft: #172c55;
+    --color-edge-strong: #2f4b84;
     --color-ink: #eaf1ff;
-    --color-ink-2: #b2c3e6;
-    --color-ink-3: #8399c4;
+    --color-ink-2: #aec0e4;
+    --color-ink-3: #8094c0;
     --color-accent: #5fa8ff;
-    --color-accent-soft: #1a3a6e;
+    --color-accent-soft: #19396e;
+    --color-accent-ink: #05152e;
+    --color-ring: #5fa8ff;
     --color-series-2: #ff9a5c;
     --color-crit: #ff7a7a;
-    --color-crit-soft: #47203a;
+    --color-crit-soft: #42203a;
     --color-warn: #ffc94d;
-    --color-warn-soft: #3d3524;
+    --color-warn-soft: #3b3524;
     --color-good: #5fd88a;
-    --color-good-soft: #163d34;
+    --color-good-soft: #143a32;
+    --shadow-xs: 0 1px 2px -1px oklch(0% 0 0 / 0.5);
+    --shadow-sm: 0 1px 3px -1px oklch(0% 0 0 / 0.55), 0 2px 8px -3px oklch(0% 0 0 / 0.4);
+    --shadow-md: 0 4px 12px -3px oklch(0% 0 0 / 0.55), 0 8px 24px -8px oklch(0% 0 0 / 0.45);
+    --shadow-lg: 0 12px 34px -8px oklch(0% 0 0 / 0.65), 0 4px 12px -4px oklch(0% 0 0 / 0.5);
     color-scheme: dark;
   }
 
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme]) {
-      --color-canvas: #111316;
-      --color-panel: #181b1f;
-      --color-edge: #2c3138;
-      --color-edge-soft: #22262b;
-      --color-ink: #eef0f2;
-      --color-ink-2: #b3bac2;
-      --color-ink-3: #8a929b;
-      --color-accent: #3987e5;
-      --color-accent-soft: #172a42;
+      --color-canvas: #0f1115;
+      --color-panel: #161a1f;
+      --color-raised: #1c2128;
+      --color-sunken: #121519;
+      --color-edge: #2a3038;
+      --color-edge-soft: #20252c;
+      --color-edge-strong: #3a424d;
+      --color-ink: #eceff2;
+      --color-ink-2: #aeb6c0;
+      --color-ink-3: #848d98;
+      --color-accent: #4b94ec;
+      --color-accent-soft: #15283f;
+      --color-accent-ink: #06182b;
+      --color-ring: #4b94ec;
       --color-series-2: #d95926;
-      --color-crit: #e66767;
-      --color-crit-soft: #3a1c1c;
-      --color-warn: #f0b429;
-      --color-warn-soft: #3a2f12;
-      --color-good: #4cc24c;
-      --color-good-soft: #173117;
+      --color-crit: #e97171;
+      --color-crit-soft: #371b1c;
+      --color-warn: #e8b23a;
+      --color-warn-soft: #352c12;
+      --color-good: #4fc272;
+      --color-good-soft: #14301f;
+      --shadow-xs: 0 1px 2px -1px oklch(0% 0 0 / 0.5);
+      --shadow-sm: 0 1px 3px -1px oklch(0% 0 0 / 0.55), 0 2px 8px -3px oklch(0% 0 0 / 0.4);
+      --shadow-md: 0 4px 12px -3px oklch(0% 0 0 / 0.55), 0 8px 24px -8px oklch(0% 0 0 / 0.45);
+      --shadow-lg: 0 12px 34px -8px oklch(0% 0 0 / 0.65), 0 4px 12px -4px oklch(0% 0 0 / 0.5);
       color-scheme: dark;
     }
   }
@@ -94,11 +172,49 @@
     background: var(--color-canvas);
     color: var(--color-ink);
     font-family: var(--font-sans);
-    font-size: 15px;
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    font-variant-numeric: tabular-nums;
   }
-  h1, h2, h3 { text-wrap: balance; }
-  :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+  /* Başlıklarda harf aralığı biraz kapanır: büyük puntoda ferah durmasın. */
+  h1, h2, h3 { text-wrap: balance; letter-spacing: -0.014em; }
+  /* Veri her yerde hizalı sütunlarda okunsun. */
+  table { font-variant-numeric: tabular-nums; }
+
+  :focus-visible {
+    outline: 2px solid var(--color-ring);
+    outline-offset: 2px;
+    border-radius: var(--radius-sm);
+  }
+  /* Fareyle tıklamada halka çıkmasın, klavyede çıksın. */
+  :focus:not(:focus-visible) { outline: none; }
+
+  ::selection { background: var(--color-accent-soft); color: var(--color-ink); }
+
+  /* İnce kaydırma çubuğu: panel içi kaydırmalarda çerçeveyi bozmaz. */
+  * { scrollbar-width: thin; scrollbar-color: var(--color-edge-strong) transparent; }
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb {
+    background: var(--color-edge-strong);
+    border: 3px solid transparent;
+    border-radius: 9999px;
+    background-clip: content-box;
+  }
+}
+
+@layer components {
+  /* Tablo başlığı panel içinde kaydırılırken yerinde kalır; kurumsal konsollarda
+     uzun tabloda sütunun ne olduğunu kaybetmemek için şart. */
+  .table-sticky thead th {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    background: var(--color-panel);
+    box-shadow: inset 0 -1px 0 var(--color-edge-strong);
+  }
 }
 
 /* Sinyal haritası: okların üzerinde akan noktalar. Sinyalin yönünü gösterir. */

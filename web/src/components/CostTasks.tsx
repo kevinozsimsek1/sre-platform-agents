@@ -45,38 +45,38 @@ function Card({ t, team }: { t: CostTask; team: string[] }) {
           <div className="flex flex-wrap items-center gap-2">
             <Pill tone={TONE[t.severity]}>{KIND[t.kind] ?? t.kind}</Pill>
             {finished && <Pill tone="good">tamamlandı</Pill>}
-            <span className="text-[12px] text-ink-3">{t.where}</span>
+            <span className="text-xs text-ink-3">{t.where}</span>
           </div>
-          <h3 className={`text-[15px] font-semibold ${finished ? "line-through" : ""}`}>{t.title}</h3>
+          <h3 className={`text-md font-semibold ${finished ? "line-through" : ""}`}>{t.title}</h3>
         </div>
         <div className="flex shrink-0 items-start gap-3">
           <div className="flex flex-col items-end gap-0.5">
-            <span className="font-mono text-[17px] font-semibold text-crit tabular-nums">{usd(t.current_usd) ?? "—"}</span>
-            <span className="text-[11.5px] text-ink-3">şu an / ay</span>
+            <span className="font-mono text-lg font-semibold text-crit tabular-nums">{usd(t.current_usd) ?? "—"}</span>
+            <span className="text-xs text-ink-3">şu an / ay</span>
           </div>
           {saving && (
             <>
               <ArrowRight size={16} className="mt-1.5 shrink-0 text-ink-3" />
               <div className="flex flex-col items-end gap-0.5">
-                <span className="font-mono text-[17px] font-semibold text-good tabular-nums">−{saving}</span>
-                <span className="text-[11.5px] text-ink-3">yapılırsa kazanç</span>
-                <span className="text-[11.5px] text-ink-3">{t.saving_note}</span>
+                <span className="font-mono text-lg font-semibold text-good tabular-nums">−{saving}</span>
+                <span className="text-xs text-ink-3">yapılırsa kazanç</span>
+                <span className="text-xs text-ink-3">{t.saving_note}</span>
               </div>
             </>
           )}
-          {!saving && <span className="mt-1 max-w-[9rem] text-right text-[11.5px] text-ink-3">{t.saving_note}</span>}
+          {!saving && <span className="mt-1 max-w-[9rem] text-right text-xs text-ink-3">{t.saving_note}</span>}
         </div>
       </div>
 
       <div className="flex flex-col gap-1.5 rounded-md bg-canvas p-3">
-        <span className="text-[11px] font-semibold tracking-wider text-ink-3 uppercase">Ne yapılacak</span>
-        <p className="text-[13.5px] text-ink-2">{t.fix}</p>
+        <span className="text-2xs font-semibold tracking-wider text-ink-3 uppercase">Ne yapılacak</span>
+        <p className="text-base text-ink-2">{t.fix}</p>
       </div>
 
       {open && (
         <div className="flex flex-col gap-1.5">
-          <span className="text-[11px] font-semibold tracking-wider text-ink-3 uppercase">Neden</span>
-          <p className="text-[13px] break-words text-ink-2">{t.why}</p>
+          <span className="text-2xs font-semibold tracking-wider text-ink-3 uppercase">Neden</span>
+          <p className="text-sm break-words text-ink-2">{t.why}</p>
         </div>
       )}
 
@@ -84,24 +84,24 @@ function Card({ t, team }: { t: CostTask; team: string[] }) {
         <div className="flex flex-col gap-3 rounded-md border border-edge-soft bg-canvas p-3.5">
           {t.math && t.math.length > 0 && (
             <div className="flex flex-col gap-1">
-              <span className="text-[12px] font-semibold tracking-wider text-ink-3 uppercase">Hesap</span>
-              <pre className="overflow-x-auto font-mono text-[12.5px] leading-relaxed whitespace-pre-wrap text-ink">{t.math.join("\n")}</pre>
+              <span className="text-xs font-semibold tracking-wider text-ink-3 uppercase">Hesap</span>
+              <pre className="overflow-x-auto font-mono text-sm leading-relaxed whitespace-pre-wrap text-ink">{t.math.join("\n")}</pre>
             </div>
           )}
           {NASIL[t.kind] && (
             <>
               <div className="flex flex-col gap-1">
-                <span className="text-[12px] font-semibold tracking-wider text-crit uppercase">
+                <span className="text-xs font-semibold tracking-wider text-crit uppercase">
                   {usd(t.current_usd)} · şu an / ay
                 </span>
-                <p className="text-[13px] leading-relaxed text-ink-2">{NASIL[t.kind].now}</p>
+                <p className="text-sm leading-relaxed text-ink-2">{NASIL[t.kind].now}</p>
               </div>
               {saving && (
                 <div className="flex flex-col gap-1">
-                  <span className="text-[12px] font-semibold tracking-wider text-good uppercase">
+                  <span className="text-xs font-semibold tracking-wider text-good uppercase">
                     −{saving} · yapılırsa kazanç
                   </span>
-                  <p className="text-[13px] leading-relaxed text-ink-2">{NASIL[t.kind].save}</p>
+                  <p className="text-sm leading-relaxed text-ink-2">{NASIL[t.kind].save}</p>
                 </div>
               )}
             </>
@@ -113,39 +113,39 @@ function Card({ t, team }: { t: CostTask; team: string[] }) {
         <label className="sr-only" htmlFor={`as-${t.id}`}>Kime atanacak</label>
         <select id={`as-${t.id}`} value={a?.to ?? ""} disabled={assign.isPending}
           onChange={(e) => assign.mutate(e.target.value || null)}
-          className="rounded-md border border-edge bg-panel px-2 py-1 text-[13px]">
+          className="rounded-md border border-edge bg-panel px-2 py-1 text-sm">
           <option value="">Atanmadı</option>
           {team.map((n) => <option key={n} value={n}>{n}</option>)}
         </select>
         {a && (
           <button type="button" disabled={done.isPending} onClick={() => done.mutate(!finished)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-edge px-2.5 py-1 text-[13px] text-ink-2 hover:text-ink">
+            className="inline-flex items-center gap-1.5 rounded-md border border-edge px-2.5 py-1 text-sm text-ink-2 hover:text-ink">
             {finished ? <><RotateCcw size={13} /> Geri aç</> : <><CheckCircle2 size={13} /> Tamamlandı</>}
           </button>
         )}
-        {a && <span className="text-[12px] text-ink-3">{finished ? `${ago(a.done_at!)} bitti` : `${ago(a.at)} atandı`}</span>}
-        <button type="button" onClick={() => setOpen((v) => !v)} className="text-[12.5px] font-medium text-accent">
+        {a && <span className="text-xs text-ink-3">{finished ? `${ago(a.done_at!)} bitti` : `${ago(a.at)} atandı`}</span>}
+        <button type="button" onClick={() => setOpen((v) => !v)} className="text-sm font-medium text-accent">
           {open ? "Gerekçeyi gizle" : "Neden?"}
         </button>
         {(NASIL[t.kind] || t.math) && (
-          <button type="button" onClick={() => setMath((v) => !v)} className="inline-flex items-center gap-1.5 text-[12.5px] font-medium text-accent">
-            <span className="grid size-[17px] place-items-center rounded-full border border-accent/60 text-[10.5px] font-semibold">i</span>
+          <button type="button" onClick={() => setMath((v) => !v)} className="inline-flex items-center gap-1.5 text-sm font-medium text-accent">
+            <span className="grid size-[17px] place-items-center rounded-full border border-accent/60 text-2xs font-semibold">i</span>
             {math ? "Hesabı gizle" : "Rakam nasıl hesaplandı?"}
           </button>
         )}
         {t.links.length > 0 && (
           <span className="ml-auto flex flex-wrap items-center gap-1.5">
-            {t.links.length > 1 && <span className="text-[12px] text-ink-3">{t.links.length} yeri aç:</span>}
+            {t.links.length > 1 && <span className="text-xs text-ink-3">{t.links.length} yeri aç:</span>}
             {t.links.map((l) => (
               <a key={l.url} href={l.url} target="_blank" rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-md border border-accent/50 bg-accent-soft px-2.5 py-1 text-[12.5px] font-medium text-accent hover:border-accent">
+                className="inline-flex items-center gap-1.5 rounded-md border border-accent/50 bg-accent-soft px-2.5 py-1 text-sm font-medium text-accent hover:border-accent">
                 {l.label} <ExternalLink size={12} />
               </a>
             ))}
           </span>
         )}
         {(assign.error || done.error) && (
-          <span className="w-full text-[12.5px] text-crit">{((assign.error || done.error) as Error).message}</span>
+          <span className="w-full text-sm text-crit">{((assign.error || done.error) as Error).message}</span>
         )}
       </div>
     </Panel>
@@ -153,7 +153,7 @@ function Card({ t, team }: { t: CostTask; team: string[] }) {
 }
 
 /** "Şunu şöyle düzeltin" listesi: kişiye atanır, tamamlanınca işaretlenir. */
-const CHIP = "rounded-full border px-3 py-1 text-[13px] whitespace-nowrap";
+const CHIP = "rounded-full border px-3 py-1 text-sm whitespace-nowrap";
 
 /** Her görev türü için: şu anki tutar ve kazanç nasıl bulundu. Sunumda sorulacak soru bu. */
 const NASIL: Record<string, { now: ReactNode; save: ReactNode }> = {
@@ -171,7 +171,7 @@ const NASIL: Record<string, { now: ReactNode; save: ReactNode }> = {
       kalkar. Kazanç, silinecek kopyaların payları toplamı.</>,
   },
   logs_window: {
-    now: <>Faturadaki <span className="font-mono text-[12px]">DataScanned-Bytes</span> kaleminin (Logs Insights
+    now: <>Faturadaki <span className="font-mono text-xs">DataScanned-Bytes</span> kaleminin (Logs Insights
       taraması) bu kurala düşen payı. Pay, kuralın tarama hacmine göre: sorgu penceresi × log grubu sayısı ×
       aylık tarama sayısı.</>,
     save: <>Pencere ile değerlendirme aralığı eşitlenirse her log bir kez taranır. Şu an kaç kat yeniden
@@ -191,7 +191,7 @@ const NASIL: Record<string, { now: ReactNode; save: ReactNode }> = {
   },
   log_ingest: {
     now: <>Bu rakam pay değil, <b>doğrudan fatura satırı</b>: CloudWatch Logs'a yazılan log hacminin aylık
-      tutarı (<span className="font-mono text-[12px]">DataProcessing-Bytes</span>). Cost Explorer'dan okunuyor.</>,
+      tutarı (<span className="font-mono text-xs">DataProcessing-Bytes</span>). Cost Explorer'dan okunuyor.</>,
     save: <>Sayı verilmiyor: kazanç, hangi logların kapatılacağına ve saklama sürelerinin ne kadar
       kısaltılacağına bağlı. Log maliyeti sayfasında hangi grubun ne kadar ürettiği grup grup ölçülmüş halde.</>,
   },
@@ -220,27 +220,27 @@ export default function CostTasks({ tasks, team }: { tasks: CostTask[]; team: st
     <div className="flex flex-col gap-3">
       <Panel className="flex flex-wrap items-center gap-x-6 gap-y-2 p-3.5">
         <span className="flex items-baseline gap-1.5">
-          <b className="font-mono text-[22px] font-semibold tabular-nums">{fmtNum(open.length)}</b>
-          <span className="text-[13px] text-ink-2">açık görev</span>
+          <b className="font-mono text-xl font-semibold tabular-nums">{fmtNum(open.length)}</b>
+          <span className="text-sm text-ink-2">açık görev</span>
         </span>
         {totalCurrent > 0 && (
           <span className="flex items-baseline gap-1.5">
-            <b className="font-mono text-[22px] font-semibold text-crit tabular-nums">{usd(totalCurrent)}</b>
-            <span className="text-[13px] text-ink-2">bu görevlere şu an ödenen / ay</span>
+            <b className="font-mono text-xl font-semibold text-crit tabular-nums">{usd(totalCurrent)}</b>
+            <span className="text-sm text-ink-2">bu görevlere şu an ödenen / ay</span>
           </span>
         )}
         {totalSaving > 0 && (
           <span className="flex items-baseline gap-1.5">
-            <b className="font-mono text-[22px] font-semibold text-good tabular-nums">−{usd(totalSaving)}</b>
-            <span className="text-[13px] text-ink-2">hepsi yapılırsa kazanç</span>
+            <b className="font-mono text-xl font-semibold text-good tabular-nums">−{usd(totalSaving)}</b>
+            <span className="text-sm text-ink-2">hepsi yapılırsa kazanç</span>
           </span>
         )}
         <span className="flex items-baseline gap-1.5">
-          <b className="font-mono text-[22px] font-semibold tabular-nums">{fmtNum(assigned)}</b>
-          <span className="text-[13px] text-ink-2">birine atanmış</span>
+          <b className="font-mono text-xl font-semibold tabular-nums">{fmtNum(assigned)}</b>
+          <span className="text-sm text-ink-2">birine atanmış</span>
         </span>
         {finished.length > 0 && (
-          <label className="ml-auto flex items-center gap-2 text-[13px] text-ink-2">
+          <label className="ml-auto flex items-center gap-2 text-sm text-ink-2">
             <input type="checkbox" checked={showDone} onChange={(e) => { setShowDone(e.target.checked); reset(); }} />
             Tamamlananlar ({finished.length})
           </label>
@@ -257,7 +257,7 @@ export default function CostTasks({ tasks, team }: { tasks: CostTask[]; team: st
         ))}
         <label className="sr-only" htmlFor="kind-filter">Görev türü</label>
         <select id="kind-filter" value={kind} onChange={(e) => { setKind(e.target.value); reset(); }}
-          className="ml-auto rounded-md border border-edge bg-panel px-2 py-1 text-[13px]">
+          className="ml-auto rounded-md border border-edge bg-panel px-2 py-1 text-sm">
           <option value="">Tüm türler</option>
           {kinds.map((k) => <option key={k} value={k}>{KIND[k] ?? k}</option>)}
         </select>
@@ -271,7 +271,7 @@ export default function CostTasks({ tasks, team }: { tasks: CostTask[]; team: st
             {shown.map((t) => <Card key={t.id} t={t} team={team} />)}
           </div>
           {list.length > limit && (
-            <button type="button" onClick={() => setLimit(list.length)} className="w-fit text-[13px] font-medium text-accent">
+            <button type="button" onClick={() => setLimit(list.length)} className="w-fit text-sm font-medium text-accent">
               {list.length - limit} görev daha
             </button>
           )}

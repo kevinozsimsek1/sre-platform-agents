@@ -20,7 +20,7 @@ function CopyButton({ text, label }: { text: string; label: string }) {
           .then(() => { setOk(true); setErr(false); setTimeout(() => setOk(false), 1500); })
           .catch(() => setErr(true));
       }}
-      className="inline-flex items-center gap-1.5 rounded-md border border-edge px-2.5 py-1 text-[13px] text-ink-2 hover:text-ink">
+      className="inline-flex items-center gap-1.5 rounded-md border border-edge px-2.5 py-1 text-sm text-ink-2 hover:text-ink">
       {ok ? <Check size={13} /> : <Copy size={13} />} {ok ? "Kopyalandı" : err ? "Kopyalanamadı, elle seç" : label}
     </button>
   );
@@ -37,7 +37,7 @@ export default function FixPanel({ fix, title }: { fix: Fix; title: string }) {
         <span className="grid size-9 shrink-0 place-items-center rounded-md bg-accent-soft text-accent"><Wrench size={18} /></span>
         <div className="flex min-w-0 flex-col gap-0.5">
           <h3 className="font-semibold">Önerilen düzeltme</h3>
-          <p className="text-[13px] text-ink-2">
+          <p className="text-sm text-ink-2">
             Bulgulardan türetilen alan değişiklikleri. Portal Grafana'ya yazmaz; değişikliği sen gözden geçirip uygularsın.
           </p>
         </div>
@@ -49,27 +49,27 @@ export default function FixPanel({ fix, title }: { fix: Fix; title: string }) {
             <div key={c.field} className="flex flex-col gap-1.5 p-3">
               <div className="flex flex-wrap items-center gap-2">
                 <Pill tone={FINDING[c.code]?.tone ?? "mute"}>{FINDING[c.code]?.label ?? c.code}</Pill>
-                <span className="text-[13.5px] font-medium">{c.label}</span>
-                <span className="flex items-center gap-2 font-mono text-[12.5px]">
+                <span className="text-base font-medium">{c.label}</span>
+                <span className="flex items-center gap-2 font-mono text-sm">
                   <span className="text-ink-3 line-through">{val(c.from)}</span>
                   <ArrowRight size={12} className="text-ink-3" />
                   <span className="font-medium text-accent">{val(c.to)}</span>
                 </span>
               </div>
-              <p className="text-[13px] text-ink-2">{c.why}</p>
+              <p className="text-sm text-ink-2">{c.why}</p>
             </div>
           ))}
         </div>
       ) : (
-        <p className="text-[13.5px] text-ink-2">Bu kuralda mekanik olarak türetilebilecek bir değişiklik yok; aşağıdakiler karar gerektiriyor.</p>
+        <p className="text-base text-ink-2">Bu kuralda mekanik olarak türetilebilecek bir değişiklik yok; aşağıdakiler karar gerektiriyor.</p>
       )}
 
       {fix.manual.length > 0 && (
         <div className="flex flex-col gap-2">
-          <span className="text-[11px] font-semibold tracking-wider text-ink-3 uppercase">Karar gerektirenler</span>
+          <span className="text-2xs font-semibold tracking-wider text-ink-3 uppercase">Karar gerektirenler</span>
           <ul className="flex flex-col gap-1.5">
             {fix.manual.map((x) => (
-              <li key={x.code} className="flex flex-wrap items-start gap-2 text-[13.5px] text-ink-2">
+              <li key={x.code} className="flex flex-wrap items-start gap-2 text-base text-ink-2">
                 <Pill tone={FINDING[x.code]?.tone ?? "mute"}>{FINDING[x.code]?.label ?? x.code}</Pill>
                 <span className="min-w-0 flex-1">{x.what}</span>
               </li>
@@ -81,16 +81,16 @@ export default function FixPanel({ fix, title }: { fix: Fix; title: string }) {
       {fix.rule && (
         <div className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={() => setOpen((v) => !v)} className="text-[13px] font-medium text-accent">
+            <button type="button" onClick={() => setOpen((v) => !v)} className="text-sm font-medium text-accent">
               {open ? "Düzeltilmiş tanımı gizle" : "Düzeltilmiş kural tanımını gör"}
             </button>
             <CopyButton text={json} label="Tanımı kopyala" />
-            <span className="text-[12px] text-ink-3">Grafana'da kuralı aç → JSON olarak düzenle → yapıştır</span>
+            <span className="text-xs text-ink-3">Grafana'da kuralı aç → JSON olarak düzenle → yapıştır</span>
           </div>
           {open && (
-            <pre className="max-h-96 overflow-auto rounded-md bg-edge-soft p-3 font-mono text-[12px] leading-relaxed">{json}</pre>
+            <pre className="max-h-96 overflow-auto rounded-md bg-edge-soft p-3 font-mono text-xs leading-relaxed">{json}</pre>
           )}
-          <p className="text-[12px] text-ink-3">
+          <p className="text-xs text-ink-3">
             Tanım, "{title}" kuralının Grafana'dan okunan hali üzerine yukarıdaki değişiklikler uygulanarak üretildi.
             Sunucunun kendi tuttuğu alanlar (id, updated) çıkarıldı.
           </p>

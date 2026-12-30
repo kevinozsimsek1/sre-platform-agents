@@ -55,11 +55,11 @@ function Login() {
   return (
     <Panel className="mx-auto mt-6 flex w-full max-w-sm flex-col gap-4 p-6">
       <div className="flex items-center gap-2.5"><LockKeyhole size={18} className="text-ink-2" /><h2 className="font-semibold">Denetim kaydı</h2></div>
-      <p className="text-[13.5px] text-ink-2">Bu alan sadece portal yöneticisine açık. Giriş denemeleri de kayda geçer.</p>
+      <p className="text-base text-ink-2">Bu alan sadece portal yöneticisine açık. Giriş denemeleri de kayda geçer.</p>
       <form className="flex flex-col gap-3" onSubmit={(e) => { e.preventDefault(); const f = new FormData(e.currentTarget); m.mutate({ username: String(f.get("u")), password: String(f.get("p")) }); }}>
-        <label className="flex flex-col gap-1 text-[13px]">Kullanıcı adı<input id="admin-u" name="u" autoComplete="username" defaultValue="root" className="rounded-md border border-edge bg-canvas px-3 py-2 text-sm" /></label>
-        <label className="flex flex-col gap-1 text-[13px]">Şifre<input id="admin-p" name="p" type="password" autoComplete="current-password" className="rounded-md border border-edge bg-canvas px-3 py-2 text-sm" /></label>
-        {m.error && <p className="text-[13px] text-crit">{(m.error as Error).message}</p>}
+        <label className="flex flex-col gap-1 text-sm">Kullanıcı adı<input id="admin-u" name="u" autoComplete="username" defaultValue="root" className="rounded-md border border-edge bg-canvas px-3 py-2 text-sm" /></label>
+        <label className="flex flex-col gap-1 text-sm">Şifre<input id="admin-p" name="p" type="password" autoComplete="current-password" className="rounded-md border border-edge bg-canvas px-3 py-2 text-sm" /></label>
+        {m.error && <p className="text-sm text-crit">{(m.error as Error).message}</p>}
         <button type="submit" disabled={m.isPending} className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-white disabled:opacity-60">Giriş yap</button>
       </form>
     </Panel>
@@ -81,14 +81,14 @@ function Logs() {
   return (
     <>
       <PageHeader eyebrow="Sadece yönetici" title="Yönetim"
-        actions={<button type="button" onClick={() => logout.mutate()} className="inline-flex items-center gap-1.5 rounded-md border border-edge bg-panel px-2.5 py-1 text-[13px] text-ink-2 hover:text-ink"><LogOut size={13} /> Çıkış</button>}>
+        actions={<button type="button" onClick={() => logout.mutate()} className="inline-flex items-center gap-1.5 rounded-md border border-edge bg-panel px-2.5 py-1 text-sm text-ink-2 hover:text-ink"><LogOut size={13} /> Çıkış</button>}>
         <div className="flex gap-1 rounded-md bg-edge-soft p-1 w-fit" role="tablist">
           {([["audit", "Denetim kaydı"], ["targets", "Servis hedefleri"]] as const).map(([k, l]) => (
             <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
-              className={`rounded px-3 py-1 text-[13px] ${tab === k ? "bg-panel font-medium text-ink shadow-sm" : "text-ink-2 hover:text-ink"}`}>{l}</button>
+              className={`rounded px-3 py-1 text-sm ${tab === k ? "bg-panel font-medium text-ink shadow-sm" : "text-ink-2 hover:text-ink"}`}>{l}</button>
           ))}
         </div>
-        {tab === "audit" && <p className="max-w-[80ch] text-[14px] text-ink-2">
+        {tab === "audit" && <p className="max-w-[80ch] text-base text-ink-2">
           Portalda ve agent arayüzlerinde ne zaman, hangi IP ve tarayıcıdan, ne yapıldığı. Her tarayıcıya otomatik ve anonim bir kimlik atanır; aynı kimlik aynı tarayıcıdır.
           Port-forward ile girildiğinde IP 127.0.0.1 görünür; portal bir iç adrese açılınca gerçek IP'ler görünür.
         </p>}
@@ -106,7 +106,7 @@ function Logs() {
 
           <div className="flex flex-wrap gap-2">
             {logs.data!.people.map((p) => (
-              <button key={p.name} type="button" onClick={() => setQ(p.name.split(" · ")[0])} className="rounded-md border border-edge bg-panel px-2.5 py-1 text-[12.5px] text-ink-2 hover:text-ink">
+              <button key={p.name} type="button" onClick={() => setQ(p.name.split(" · ")[0])} className="rounded-md border border-edge bg-panel px-2.5 py-1 text-sm text-ink-2 hover:text-ink">
                 {p.name} <span className="font-mono text-ink-3">{p.events}</span>
               </button>
             ))}
@@ -128,16 +128,16 @@ function Logs() {
           </div>
 
           <Panel className="overflow-x-auto">
-            <table className="w-full min-w-[980px] text-[13px]">
+            <table className="w-full min-w-[980px] text-sm">
               <thead><tr><th className={th}>Zaman</th><th className={th}>IP</th><th className={th}>Tarayıcı</th><th className={th}>Tür</th><th className={th}>Ne yaptı</th><th className={th}>Ayrıntı</th></tr></thead>
               <tbody className="divide-y divide-edge-soft">
                 {events.map((e, i) => (
                   <tr key={i}>
-                    <td className={td + " whitespace-nowrap font-mono text-[12px] text-ink-2"}>{fmtFull(e.ts)}</td>
-                    <td className={td + " font-mono text-[12px]"}>{e.ip}</td>
+                    <td className={td + " whitespace-nowrap font-mono text-xs text-ink-2"}>{fmtFull(e.ts)}</td>
+                    <td className={td + " font-mono text-xs"}>{e.ip}</td>
                     <td className={td + " max-w-[200px]"}>
-                      <span className="font-mono text-[12px]">{e.visitor?.slice(0, 8) ?? "—"}</span>
-                      <div className="truncate text-[11px] text-ink-3" title={e.ua}>{browser(e.ua)}</div>
+                      <span className="font-mono text-xs">{e.visitor?.slice(0, 8) ?? "—"}</span>
+                      <div className="truncate text-2xs text-ink-3" title={e.ua}>{browser(e.ua)}</div>
                     </td>
                     <td className={td}><Pill tone={KIND[e.kind]?.tone ?? "mute"}>{KIND[e.kind]?.label ?? e.kind}</Pill></td>
                     <td className={td + " max-w-[320px] break-words"}>
@@ -153,7 +153,7 @@ function Logs() {
             </table>
             {events.length === 0 && <div className="p-4"><Empty>Bu filtreyle kayıt yok.</Empty></div>}
           </Panel>
-          <p className="text-[12.5px] text-ink-3">{logs.data!.matched} / {logs.data!.total} kayıt eşleşti · 15 saniyede bir yenilenir</p>
+          <p className="text-sm text-ink-3">{logs.data!.matched} / {logs.data!.total} kayıt eşleşti · 15 saniyede bir yenilenir</p>
         </>
       )}
     </>
@@ -166,7 +166,7 @@ export default function Admin() {
   if (me.error) return <ErrorBox error={me.error} />;
   if (!me.data!.configured) {
     return (
-      <Panel className="p-5 text-[14px] text-ink-2">
+      <Panel className="p-5 text-base text-ink-2">
         Admin şifresi henüz tanımlı değil. Kurulum adımı: <code className="font-mono">python -m app.audit hash</code> ile hash üretip
         <code className="font-mono"> sre-portal-admin</code> secret'ına <code className="font-mono">ADMIN_PASSWORD_HASH</code> olarak koy.
       </Panel>
