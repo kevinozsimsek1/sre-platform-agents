@@ -10,7 +10,7 @@ from typing import Any
 
 import httpx
 
-from . import config
+from . import config, evidence
 from .analysis import local
 
 _lock = asyncio.Lock()
@@ -108,7 +108,8 @@ def slo_prompt(d: dict) -> str:
     return "\n".join(lines + OUTPUT)
 
 
-def build_prompt(inc: dict) -> str:
+def build_prompt(inc: dict, evs: list[evidence.Evidence] | None = None) -> str:
+    """Olay promptu. ``evs`` verilirse serbest metin yerine kanıta dayalı JSON sözleşmesi istenir."""
     lines = [
         "Bir SRE olayını incelemeni istiyorum. Aşağıda Grafana'dan gelen alert'lerin tam bağlamı var.",
         f"Olay: {inc['id']} · başlangıç {local(inc['start']):%d.%m.%Y %H:%M} (İstanbul) · süre {inc['minutes']} dk"
@@ -134,10 +135,13 @@ def build_prompt(inc: dict) -> str:
     if inc["findings"]:
         lines += ["", "Portalın bu kurallar hakkındaki bulguları:"]
         lines += [f"- {f['rule']}: {f['title']}" for f in inc["findings"]]
+    if evs is not None:
+        return "\n".join(lines) + "\n" + evidence.prompt_block(evs)
     return "\n".join(lines + OUTPUT)
 
 
-async def run(key: str, prompt: str, agent: str, by: dict | None = None, question: str | None = None) -> None:
+async def run(key: str, prompt: str, agent: str, by: dict | None = None, question: str | None = None,
+              evs: list[evidence.Evidence] | None = None) -> None:
     iid = key
     url = config.AGENTS[agent].rstrip("/") + "/chat"
     if question:
@@ -157,6 +161,10 @@ async def run(key: str, prompt: str, agent: str, by: dict | None = None, questio
             text = body.get("response") or body.get("reply") or ""
             tools = body.get("tools_used") or [t.get("name", "?") for t in body.get("tool_calls", []) if isinstance(t, dict)]
             result.update(status="ok", text=text, tools=tools)
+            if evs is not None:
+                rep, problems = evidence.review(text, evs)
+                # Rapor denetlenemediyse ham metin ekranda kalır; sessizce yutulmaz.
+                result.update(evidence.as_dict(evs, rep), problems=problems)
     except httpx.HTTPError as exc:
         result.update(status="error", error=f"Agent'a ulaşılamadı ({type(exc).__name__}). GPU node ve agent pod'u açık mı?")
     finally:

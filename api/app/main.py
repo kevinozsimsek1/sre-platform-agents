@@ -11,7 +11,7 @@ from typing import Literal
 from fastapi import APIRouter, BackgroundTasks, Cookie, FastAPI, HTTPException, Request, Response
 from pydantic import BaseModel, Field
 
-from . import agents, alarmcost, analysis, audit, awscost, changes, cluster, config, costtasks, fixes, gpu, idle, logcost, querycost, slo, targets, team
+from . import agents, alarmcost, analysis, audit, awscost, changes, cluster, config, causes, costtasks, evidence, fixes, gpu, idle, logcost, querycost, slo, targets, team
 from .cache import available, cached, invalidate
 from .grafana import GrafanaError
 
@@ -428,15 +428,18 @@ async def investigate(req: InvestigateReq, request: Request, bg: BackgroundTasks
     if req.agent != "auto" and req.agent not in config.AGENTS:
         raise HTTPException(400, f"Bilinmeyen agent: {req.agent}")
     key = f"{req.kind}:{req.ref}"
+    evs: list[evidence.Evidence] | None = None
     if agents.for_target(key)["running"]:
         raise HTTPException(409, "Bu konu için bir araştırma zaten sürüyor")
     m = await model()
     if req.kind == "incident":
         d = analysis.incident_detail(m, req.ref)
+        prompt = None
         if d:
             inc = next(i for i in m.incidents if i["id"] == req.ref)
             d["changes"] = _inc_changes(await changes_or_empty(), inc)
-        prompt = agents.build_prompt(d) if d else None
+            evs = evidence.collect(d)
+            prompt = agents.build_prompt(d, evs) + causes.prompt_block(await causes.recall(evidence.signature(d)))
     elif req.kind == "rule":
         d = analysis.rule_detail(m, req.ref)
         ep = None
@@ -456,13 +459,55 @@ async def investigate(req: InvestigateReq, request: Request, bg: BackgroundTasks
             req.agent = config.DEFAULT_AGENT
     by = audit.who(request)
     await audit.write({"kind": "agent", "action": "investigate", "target": key, "agent": req.agent, "question": req.question, **by})
-    bg.add_task(agents.run, key, prompt, req.agent, by, req.question)
+    bg.add_task(agents.run, key, prompt, req.agent, by, req.question, evs)
     return {"started": True, "key": key}
 
 
 @api.get("/investigations/{kind}/{ref:path}")
 async def investigation(kind: str, ref: str) -> dict:
     return agents.for_target(f"{kind}:{ref}")
+
+
+class VerdictReq(BaseModel):
+    """İnsanın agent raporu hakkındaki hükmü. Hafızaya yazan TEK yol budur."""
+
+    incident: str = Field(..., max_length=100)
+    correct: bool
+    cause: str = Field("", max_length=1000)  # correct=False ise zorunlu: asıl sebep
+
+
+@api.post("/investigations/verdict")
+async def investigation_verdict(req: VerdictReq, request: Request) -> dict:
+    m = await model()
+    d = analysis.incident_detail(m, req.incident)
+    if not d:
+        raise HTTPException(404, "Olay bulunamadı")
+    items = agents.for_incident(req.incident)["items"]
+    last = next((i for i in items if i.get("status") == "ok" and i.get("report")), None)
+    if not last:
+        raise HTTPException(409, "Bu olay için denetlenmiş bir agent raporu yok")
+    rep = last["report"]
+    if req.correct:
+        cause = (rep.get("reading") or "").strip()
+        if not cause:
+            raise HTTPException(409, "Agent bir okuma üretmemiş; onaylanacak sebep yok")
+        cited = sorted({c for h in rep.get("hypotheses", []) if h.get("verdict") == "supported" for c in h.get("cites", [])}
+                       | set(rep.get("symptom_cites") or []))
+    else:
+        cause = req.cause.strip()
+        if not cause:
+            raise HTTPException(400, "Agent yanılmışsa asıl sebebi yazman gerekiyor")
+        cited = []
+    who = audit.who(request)
+    saved = await causes.remember(
+        evidence.signature(d), cause=cause, correct=req.correct,
+        by=who.get("user") or who.get("visitor"), incident_id=req.incident,
+        evidence_ids=cited,
+        rejected=[h["name"] for h in rep.get("hypotheses", []) if h.get("verdict") == "refuted"],
+        summary=(rep.get("symptom") or "")[:400])
+    await audit.write({"kind": "action", "action": "Agent raporuna hüküm",
+                       "page": "incident", "detail": f"{req.incident}: {'doğru' if req.correct else 'yanlış'}", **who})
+    return saved
 
 
 # ------------------------------------------------------------- denetim kaydı

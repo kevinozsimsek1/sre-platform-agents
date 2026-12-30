@@ -41,7 +41,43 @@ export type Work = {
 };
 
 export type AgentInfo = { id: string; label: string; description: string };
-export type AgentState = { items: any[]; running: { agent: string; started: number } | null };
+
+/** Portalın topladığı tek olgu. Modelin atıf yapmak zorunda olduğu kayıt. */
+export type Evidence = {
+  id: string; claim: string;
+  klass: "observed" | "declared" | "inferred" | "stale" | "unknown";
+  source: string; collected_at: number; confidence: "low" | "medium" | "high";
+};
+
+export type Hypothesis = {
+  name: string;
+  verdict: "supported" | "refuted" | "untested";
+  why: string; cites: string[]; next_check: string;
+};
+
+/** Modelin denetimden geçmiş cevabı. */
+export type AgentReport = {
+  symptom: string; symptom_cites: string[];
+  hypotheses: Hypothesis[];
+  reading: string; established: string; assumed: string; missing: string; most_informative: string;
+  problems: string[];
+};
+
+export type AgentResult = {
+  agent: string; started: number; status: "ok" | "error";
+  text?: string; error?: string; tools?: string[]; seconds?: number;
+  by?: string | null; question?: string | null;
+  evidence?: Evidence[]; report?: AgentReport | null; problems?: string[];
+};
+
+export type AgentState = { items: AgentResult[]; running: { agent: string; started: number } | null };
+
+/** İnsanın onayladığı kök neden. Hafızaya yazan tek kayıt türü. */
+export type ConfirmedCause = {
+  cause: string; agent_was_right: boolean; confirmed_by: string | null; confirmed_at: number;
+  incident_id: string; evidence_ids: string[]; rejected_hypotheses: string[];
+  summary: string; seen: number;
+};
 export type Query = { ref: string; condition: boolean; kind: string; text?: string; range?: string };
 
 export type RuleDetail = {

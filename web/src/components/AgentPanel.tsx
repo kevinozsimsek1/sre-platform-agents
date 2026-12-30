@@ -3,11 +3,9 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Bot, Loader2, Sparkles, Wrench } from "lucide-react";
 import { api, post } from "../lib/api";
 import { fmtDateTime } from "../lib/format";
+import type { AgentInfo, AgentState as State, ConfirmedCause } from "../lib/types";
+import AgentReportView from "./AgentReportView";
 import { Panel, Pill } from "./ui";
-
-type AgentInfo = { id: string; label: string; description: string };
-type Result = { agent: string; started: number; status: "ok" | "error"; text?: string; error?: string; tools?: string[]; seconds?: number; by?: string | null; question?: string | null };
-type State = { items: Result[]; running: { agent: string; started: number } | null };
 
 type Props = {
   kind: "incident" | "rule" | "slo";
@@ -40,6 +38,11 @@ export default function AgentPanel({ kind, refId, agents, suggestion, initial, e
       episode_start: episode?.start ?? null, episode_series: episode?.series ?? null,
     }),
     onSuccess: () => { setQuestion(""); qc.invalidateQueries({ queryKey: key }); },
+  });
+
+  const verdict = useMutation<ConfirmedCause, Error, { correct: boolean; cause: string }>({
+    mutationFn: (v) => post("/investigations/verdict", { incident: refId, correct: v.correct, cause: v.cause }),
+    onSuccess: () => qc.invalidateQueries({ queryKey: key }),
   });
 
   const running = q.data?.running;
@@ -103,7 +106,7 @@ export default function AgentPanel({ kind, refId, agents, suggestion, initial, e
 
       {(q.data?.items ?? []).length > 0 && (
         <div className="flex flex-col gap-3 border-t border-edge-soft pt-3">
-          {q.data!.items.map((r) => (
+          {q.data!.items.map((r, i) => (
             <article key={r.started} className="flex flex-col gap-2">
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[12.5px] text-ink-3">
                 <Pill tone={r.status === "ok" ? "good" : "crit"}>{r.status === "ok" ? "tamamlandı" : "hata"}</Pill>
@@ -112,7 +115,16 @@ export default function AgentPanel({ kind, refId, agents, suggestion, initial, e
                 {r.by && <><span>·</span><span>{r.by}</span></>}
               </div>
               {r.question && <p className="text-[13px] text-ink-2">Soru: {r.question}</p>}
-              {r.status === "ok" ? (
+              {r.status === "ok" && r.report ? (
+                <AgentReportView
+                  report={r.report}
+                  evidence={r.evidence ?? []}
+                  onVerdict={kind === "incident" && i === 0 ? (correct, cause) => verdict.mutate({ correct, cause }) : undefined}
+                  verdictBusy={verdict.isPending}
+                  verdictError={verdict.error ? verdict.error.message : null}
+                  confirmed={verdict.data ? { cause: verdict.data.cause, by: verdict.data.confirmed_by, at: verdict.data.confirmed_at } : null}
+                />
+              ) : r.status === "ok" ? (
                 <div className="rounded-md bg-canvas px-3.5 py-3 text-[14px] leading-relaxed whitespace-pre-wrap">{r.text}</div>
               ) : (
                 <div className="rounded-md bg-crit-soft px-3.5 py-2.5 text-[13.5px] text-crit">{r.error}</div>
