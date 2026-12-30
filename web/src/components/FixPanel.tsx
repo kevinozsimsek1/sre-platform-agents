@@ -1,8 +1,7 @@
 import { useState } from "react";
 import { ArrowRight, Check, Copy, Wrench } from "lucide-react";
 import type { Fix } from "../lib/types";
-import { FINDING, Panel, Pill } from "./ui";
-
+import { Button, FINDING, Panel, Pill, TextButton } from "./ui";
 function val(v: string | number | boolean | null): string {
   if (v === true) return "açık";
   if (v === false) return "kapalı";
@@ -14,15 +13,14 @@ function CopyButton({ text, label }: { text: string; label: string }) {
   const [ok, setOk] = useState(false);
   const [err, setErr] = useState(false);
   return (
-    <button type="button"
+    <Button variant="secondary"
       onClick={() => {
         navigator.clipboard?.writeText(text)
           .then(() => { setOk(true); setErr(false); setTimeout(() => setOk(false), 1500); })
           .catch(() => setErr(true));
-      }}
-      className="inline-flex items-center gap-1.5 rounded-md border border-edge px-2.5 py-1 text-sm text-ink-2 hover:text-ink">
+      }}>
       {ok ? <Check size={13} /> : <Copy size={13} />} {ok ? "Kopyalandı" : err ? "Kopyalanamadı, elle seç" : label}
-    </button>
+    </Button>
   );
 }
 
@@ -81,9 +79,9 @@ export default function FixPanel({ fix, title }: { fix: Fix; title: string }) {
       {fix.rule && (
         <div className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={() => setOpen((v) => !v)} className="text-sm font-medium text-accent">
+            <TextButton onClick={() => setOpen((v) => !v)}>
               {open ? "Düzeltilmiş tanımı gizle" : "Düzeltilmiş kural tanımını gör"}
-            </button>
+            </TextButton>
             <CopyButton text={json} label="Tanımı kopyala" />
             <span className="text-xs text-ink-3">Grafana'da kuralı aç → JSON olarak düzenle → yapıştır</span>
           </div>

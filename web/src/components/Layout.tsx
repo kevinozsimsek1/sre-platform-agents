@@ -6,6 +6,7 @@ import { api } from "../lib/api";
 import { track } from "../lib/audit";
 import CommandPalette from "./CommandPalette";
 import { applyTheme, getTheme, type Theme } from "../lib/theme";
+import { Button } from "./ui";
 
 type NavItem = { to: string; label: string; icon: ReactNode; badge?: "firing" | "open" | "slo" | "unassigned" };
 
@@ -122,14 +123,12 @@ export default function Layout() {
             </div>
           </div>
 
-          <button
-            type="button"
+          <Button variant="secondary" className="hidden bg-canvas md:flex"
             onClick={() => setPalette(true)}
-            className="hidden items-center gap-2 rounded-md border border-edge bg-canvas px-2.5 py-1.5 text-sm text-ink-3 hover:text-ink md:flex"
           >
             <Search size={14} /> <span className="flex-1 text-left">Ara</span>
             <kbd className="rounded border border-edge px-1 font-mono text-2xs">{navigator.platform.includes("Mac") ? "⌘K" : "Ctrl K"}</kbd>
-          </button>
+          </Button>
 
           <nav className="flex gap-1 overflow-x-auto md:flex-col md:gap-5 md:overflow-visible" aria-label="Portal">
             {NAV.map((sec) => (

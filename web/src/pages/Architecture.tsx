@@ -3,8 +3,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Pause, Play } from "lucide-react";
 import { api } from "../lib/api";
 import { fmtNum } from "../lib/format";
-import { Panel, PageHeader, Section } from "../components/ui";
-
+import { Button, PageHeader, Panel, Section } from "../components/ui";
 /** Sinyal türleri: diyagramdaki her ok bunlardan biri. */
 type Kind = "metric" | "log" | "alert" | "work";
 
@@ -124,10 +123,9 @@ export default function Architecture() {
     <>
       <PageHeader eyebrow="Mimari" title="Sinyal haritası"
         actions={
-          <button type="button" onClick={() => setStill((v) => !v)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-edge px-2.5 py-1 text-sm text-ink-2 hover:text-ink">
+          <Button variant="secondary" onClick={() => setStill((v) => !v)}>
             {still ? <Play size={13} /> : <Pause size={13} />} {still ? "Akışı başlat" : "Akışı durdur"}
-          </button>
+          </Button>
         }>
         <p className="max-w-[80ch] text-md text-ink-2">
           Prod'da bir şey olduğunda haberin sana hangi yoldan ulaştığı. Soldaki servislerden çıkan ölçümler ve loglar,

@@ -5,8 +5,7 @@ import { api, post } from "../lib/api";
 import { fmtDateTime } from "../lib/format";
 import type { AgentInfo, AgentState as State, ConfirmedCause } from "../lib/types";
 import AgentReportView from "./AgentReportView";
-import { Panel, Pill } from "./ui";
-
+import { Button, Panel, Pill } from "./ui";
 type Props = {
   kind: "incident" | "rule" | "slo";
   refId: string;
@@ -90,16 +89,14 @@ export default function AgentPanel({ kind, refId, agents, suggestion, initial, e
           className="w-full resize-y rounded-md border border-edge bg-canvas px-3 py-2 text-sm placeholder:text-ink-3"
         />
         <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="button"
+          <Button variant="primary"
             disabled={!!running || run.isPending}
             onClick={() => run.mutate()}
-            className="inline-flex items-center gap-2 rounded-md bg-accent px-3.5 py-1.5 text-sm font-medium text-white disabled:opacity-60"
             data-audit={`Agent ile araştır (${kind})`}
           >
             {running || run.isPending ? <Loader2 size={15} className="animate-spin" /> : <Sparkles size={15} />}
             {running ? `${label(running.agent)} araştırıyor…` : `${label(agent)} ile araştır`}
-          </button>
+          </Button>
           {run.error && <span className="text-sm text-crit">{(run.error as Error).message}</span>}
         </div>
       </div>

@@ -4,8 +4,7 @@ import { ChevronDown, ChevronRight, TriangleAlert } from "lucide-react";
 import { api } from "../lib/api";
 import type { Idle as IdleData, IdleResource } from "../lib/types";
 import { fmtDate } from "../lib/format";
-import { Bar, Empty, ErrorBox, Freshness, Info, Loading, PageHeader, Panel, Pill, Section, Stat, td, tdn, th, thr, type Tone } from "../components/ui";
-
+import { Bar, Empty, ErrorBox, Freshness, Info, Loading, PageHeader, Panel, Pill, Section, Stat, TextButton, td, tdn, th, thr, type Tone } from "../components/ui";
 const usd = (n: number | null | undefined) =>
   n == null ? "—" : `$${n.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
@@ -62,9 +61,9 @@ function Row({ r, max }: { r: IdleResource; max: number }) {
           <span className="flex flex-wrap items-center gap-1.5 pt-1 pl-5">
             {r.flags.map((f) => <Flag key={f} code={f} />)}
             {has && !open && (
-              <button type="button" onClick={() => setOpen(true)} className="text-xs font-medium text-accent">
+              <TextButton onClick={() => setOpen(true)}>
                 ne içeriyor?
-              </button>
+              </TextButton>
             )}
           </span>
         </td>

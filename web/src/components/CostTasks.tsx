@@ -4,8 +4,7 @@ import { ArrowRight, CheckCircle2, ExternalLink, RotateCcw } from "lucide-react"
 import { put } from "../lib/api";
 import type { CostTask } from "../lib/types";
 import { ago, fmtNum } from "../lib/format";
-import { Empty, Panel, Pill, type Tone } from "./ui";
-
+import { Button, Empty, Panel, Pill, TextButton, type Tone } from "./ui";
 const usd = (n: number | null | undefined) =>
   n == null ? null : `$${n.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const TONE: Record<CostTask["severity"], Tone> = { crit: "crit", warn: "warn", info: "mute" };
@@ -118,20 +117,19 @@ function Card({ t, team }: { t: CostTask; team: string[] }) {
           {team.map((n) => <option key={n} value={n}>{n}</option>)}
         </select>
         {a && (
-          <button type="button" disabled={done.isPending} onClick={() => done.mutate(!finished)}
-            className="inline-flex items-center gap-1.5 rounded-md border border-edge px-2.5 py-1 text-sm text-ink-2 hover:text-ink">
+          <Button variant="secondary" disabled={done.isPending} onClick={() => done.mutate(!finished)}>
             {finished ? <><RotateCcw size={13} /> Geri aç</> : <><CheckCircle2 size={13} /> Tamamlandı</>}
-          </button>
+          </Button>
         )}
         {a && <span className="text-xs text-ink-3">{finished ? `${ago(a.done_at!)} bitti` : `${ago(a.at)} atandı`}</span>}
-        <button type="button" onClick={() => setOpen((v) => !v)} className="text-sm font-medium text-accent">
+        <TextButton onClick={() => setOpen((v) => !v)}>
           {open ? "Gerekçeyi gizle" : "Neden?"}
-        </button>
+        </TextButton>
         {(NASIL[t.kind] || t.math) && (
-          <button type="button" onClick={() => setMath((v) => !v)} className="inline-flex items-center gap-1.5 text-sm font-medium text-accent">
+          <TextButton onClick={() => setMath((v) => !v)}>
             <span className="grid size-[17px] place-items-center rounded-full border border-accent/60 text-2xs font-semibold">i</span>
             {math ? "Hesabı gizle" : "Rakam nasıl hesaplandı?"}
-          </button>
+          </TextButton>
         )}
         {t.links.length > 0 && (
           <span className="ml-auto flex flex-wrap items-center gap-1.5">
@@ -271,9 +269,9 @@ export default function CostTasks({ tasks, team }: { tasks: CostTask[]; team: st
             {shown.map((t) => <Card key={t.id} t={t} team={team} />)}
           </div>
           {list.length > limit && (
-            <button type="button" onClick={() => setLimit(list.length)} className="w-fit text-sm font-medium text-accent">
+            <TextButton onClick={() => setLimit(list.length)}>
               {list.length - limit} görev daha
-            </button>
+            </TextButton>
           )}
         </>
       )}

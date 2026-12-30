@@ -2,8 +2,7 @@ import { useState } from "react";
 import { BookOpen, Download } from "lucide-react";
 import type { RuleDetail } from "../lib/types";
 import { fmtFull, fmtNum } from "../lib/format";
-import { Panel } from "./ui";
-
+import { Button, Panel } from "./ui";
 const MAX = 8000;
 
 const PLACEHOLDER = `Bu alert gelince ne yapılır? Örnek:
@@ -113,9 +112,9 @@ export function RunbookPanel({ d }: { d: RuleDetail }) {
           <h3 className="font-semibold">Runbook</h3>
         </div>
         {!open && (
-          <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1.5 rounded-md border border-edge px-2.5 py-1 text-sm text-ink-2 hover:text-ink">
+          <Button variant="secondary" onClick={() => setOpen(true)}>
             Runbook yaz
-          </button>
+          </Button>
         )}
       </div>
       {!open ? (
@@ -127,11 +126,10 @@ export function RunbookPanel({ d }: { d: RuleDetail }) {
           <textarea value={text} onChange={(e) => setText(e.target.value.slice(0, MAX))} rows={9} placeholder={PLACEHOLDER} autoFocus
             className="w-full rounded-md border border-edge bg-canvas p-3 font-mono text-sm leading-relaxed" />
           <div className="flex flex-wrap items-center gap-2">
-            <button type="button" onClick={download} disabled={busy || !text.trim()}
-              className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-white disabled:opacity-50">
+            <Button variant="primary" onClick={download} disabled={busy || !text.trim()}>
               <Download size={13} /> {busy ? "Hazırlanıyor" : "PDF olarak indir"}
-            </button>
-            <button type="button" onClick={() => { setOpen(false); setText(""); }} className="px-2 py-1.5 text-sm text-ink-3 hover:text-ink">Kapat</button>
+            </Button>
+            <Button variant="ghost" className="px-2" onClick={() => { setOpen(false); setText(""); }}>Kapat</Button>
             <span className="ml-auto text-xs text-ink-3">Portal bu metni kaydetmez, sayfadan çıkınca silinir.</span>
             {err && <span className="w-full text-sm text-crit">{err}</span>}
           </div>

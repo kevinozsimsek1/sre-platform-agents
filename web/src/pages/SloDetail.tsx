@@ -8,8 +8,7 @@ import type { AgentInfo, AgentState, SloLogs, SloService } from "../lib/types";
 import { fmtDate, fmtNum, fmtPct } from "../lib/format";
 import AgentPanel from "../components/AgentPanel";
 import { STATUS, SourcePill, TargetText, Trend } from "./Slo";
-import { ErrorBox, Loading, PageHeader, Panel, Pill, Section, Stat, td, tdn, th, thr } from "../components/ui";
-
+import { ErrorBox, Loading, PageHeader, Panel, Pill, Section, Stat, TextButton, td, tdn, th, thr } from "../components/ui";
 type Resp = {
   window_days: number; service: SloService | null;
   daily: { t: number; requests: number; availability: number | null; latency: number | null }[];
@@ -138,7 +137,7 @@ export default function SloDetail() {
               </button>
             );
           })}
-          {code && <button type="button" onClick={() => setCode(null)} className="text-accent hover:underline">Temizle</button>}
+          {code && <TextButton onClick={() => setCode(null)}>Temizle</TextButton>}
         </div>
         <Panel className="overflow-x-auto">
           <table className="w-full min-w-[820px] text-base">

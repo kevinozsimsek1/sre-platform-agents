@@ -4,8 +4,7 @@ import { ChevronDown, ChevronRight, Loader2, TriangleAlert } from "lucide-react"
 import { api } from "../lib/api";
 import type { LogBreakdown, LogCost as LC, LogGroupCost } from "../lib/types";
 import { fmtNum } from "../lib/format";
-import { Bar, Empty, ErrorBox, Freshness, Info, Loading, PageHeader, Panel, Pill, Section, Stat, td, tdn, th, thr } from "../components/ui";
-
+import { Bar, Empty, ErrorBox, Freshness, Info, Loading, PageHeader, Panel, Pill, Section, Stat, TextButton, td, tdn, th, thr } from "../components/ui";
 const usd = (n: number | null | undefined) =>
   n == null ? "—" : `$${n.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const gb = (n: number) => `${n.toLocaleString("tr-TR", { maximumFractionDigits: 1 })} GB`;
@@ -168,7 +167,7 @@ function Row({ g, max, scanRate }: { g: LogGroupCost; max: number; scanRate: num
         <span className="flex flex-wrap items-center gap-1.5 pt-1 pl-5">
           <span className="text-xs text-ink-3">{source(g.name)}</span>
           {g.flags.map((f) => <Pill key={f} tone={FLAG[f]?.tone ?? "mute"}>{FLAG[f]?.label ?? f}</Pill>)}
-          {!open && <button type="button" onClick={() => setOpen(true)} className="text-xs font-medium text-accent">ne içeriyor?</button>}
+          {!open && <TextButton onClick={() => setOpen(true)}>ne içeriyor?</TextButton>}
         </span>
       </td>
       <td className={td}><div className="w-24"><Bar value={g.ingest_gb} max={max} tone={g.total_usd > max * 0.3 ? "crit" : "accent"} /></div></td>
@@ -321,9 +320,9 @@ export default function LogCost() {
               </table>
             </Panel>
             {filtered.length > shown.length && (
-              <button type="button" onClick={() => setAll(true)} className="w-fit text-sm font-medium text-accent">
+              <TextButton onClick={() => setAll(true)}>
                 {filtered.length - shown.length} grup daha
-              </button>
+              </TextButton>
             )}
           </>
         )}

@@ -171,6 +171,7 @@ const BTN: Record<string, string> = {
   secondary: "border border-edge bg-panel text-ink-2 shadow-xs hover:border-edge-strong hover:text-ink",
   ghost: "text-ink-2 hover:bg-sunken hover:text-ink",
   danger: "bg-crit text-white shadow-xs hover:brightness-110",
+  good: "bg-good text-white shadow-xs hover:brightness-110",
 };
 const BTN_SIZE: Record<string, string> = {
   sm: "gap-1.5 px-2.5 py-1.5 text-xs",
@@ -184,7 +185,22 @@ export function Button({
     <button
       type="button"
       {...rest}
-      className={`inline-flex w-fit items-center justify-center rounded-md font-medium whitespace-nowrap transition disabled:cursor-not-allowed disabled:opacity-55 ${BTN[variant]} ${BTN_SIZE[size]} ${className}`}
+      className={`inline-flex items-center justify-center rounded-md font-medium whitespace-nowrap transition disabled:cursor-not-allowed disabled:opacity-55 ${BTN[variant]} ${BTN_SIZE[size]} ${className}`}
+    />
+  );
+}
+
+/** Çerçevesiz metin eylemi: "tümünü göster", "ayrıntı", satır açma.
+ *  Button'dan ayrı, çünkü bunlara dolgu vermek akış içindeki hizayı bozuyor. */
+export function TextButton({
+  tone = "accent", className = "", ...rest
+}: { tone?: "accent" | "muted" } & React.ButtonHTMLAttributes<HTMLButtonElement>) {
+  const c = tone === "accent" ? "text-accent hover:underline" : "text-ink-3 hover:text-ink";
+  return (
+    <button
+      type="button"
+      {...rest}
+      className={`inline-flex w-fit items-center gap-1 text-sm font-medium transition-colors disabled:opacity-55 ${c} ${className}`}
     />
   );
 }

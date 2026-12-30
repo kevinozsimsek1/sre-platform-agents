@@ -3,8 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowRight, RotateCcw, Rocket, Sparkles, Undo2 } from "lucide-react";
 import type { ChangeBatch, ChangeItem } from "../lib/types";
 import { fmtDate, fmtDateTime, fmtTime } from "../lib/format";
-import { Panel, Pill } from "./ui";
-
+import { Panel, Pill, TextButton } from "./ui";
 const KIND = {
   release: { label: "yeni sürüm", tone: "accent" as const },
   rollback: { label: "geri alma", tone: "warn" as const },
@@ -90,9 +89,9 @@ export default function ChangeBatchCard({ b, showIncidents = true }: { b: Change
         ))}
       </ul>
       {b.items.length > 3 && (
-        <button type="button" onClick={() => setOpen((v) => !v)} className="w-fit text-sm font-medium text-accent">
+        <TextButton onClick={() => setOpen((v) => !v)}>
           {open ? "Daha az göster" : `${b.items.length - 3} deployment daha`}
-        </button>
+        </TextButton>
       )}
 
       {showIncidents && b.incidents_after && b.incidents_after.length > 0 && (

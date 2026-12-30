@@ -7,8 +7,7 @@ import { fmtDateTime, fmtNum } from "../lib/format";
 import BarChart from "../components/BarChart";
 import CostReport from "../components/CostReport";
 import CostTasks from "../components/CostTasks";
-import { Empty, ErrorBox, Freshness, Info, Loading, PageHeader, Panel, Pill, Section, Stat, td, tdn, th, thr } from "../components/ui";
-
+import { Button, Empty, ErrorBox, Freshness, Info, Loading, PageHeader, Panel, Pill, Section, Stat, TextButton, td, tdn, th, thr } from "../components/ui";
 const usd = (n: number | null | undefined) =>
   n == null ? "—" : `$${n.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 const every = (s: number | null) => (s == null ? "kapalı" : s >= 60 ? `${s / 60} dk` : `${s} sn`);
@@ -161,9 +160,9 @@ function DashRow({ d, dup }: { d: CostDashboard; dup: boolean }) {
       <tr className="bg-edge-soft/30">
         <td className={td}>
           <div className="flex items-start gap-1.5">
-            <button type="button" onClick={() => setOpen((v) => !v)} aria-label="Widget'ları göster" className="mt-1 shrink-0 text-ink-3 hover:text-accent">
+            <TextButton tone="muted" className="mt-1 shrink-0 hover:text-accent" onClick={() => setOpen((v) => !v)} aria-label="Widget'ları göster">
               {open ? <ChevronDown size={14} /> : <ChevronRight size={14} />}
-            </button>
+            </TextButton>
             <span className="min-w-0">
               <a href={d.url} target="_blank" rel="noreferrer" className="inline-flex items-center gap-1.5 font-semibold hover:text-accent">
                 {d.title} <ExternalLink size={12} className="shrink-0 text-ink-3" />
@@ -226,12 +225,11 @@ function CopySummary({ d }: { d: QC }) {
     return L.join("\n");
   };
   return (
-    <button type="button"
+    <Button variant="secondary"
       onClick={() => navigator.clipboard?.writeText(text())
-        .then(() => { setOk(true); setTimeout(() => setOk(false), 1800); }).catch(() => {})}
-      className="inline-flex items-center gap-1.5 rounded-md border border-edge px-2.5 py-1 text-sm text-ink-2 hover:text-ink">
+        .then(() => { setOk(true); setTimeout(() => setOk(false), 1800); }).catch(() => {})}>
       {ok ? <Check size={13} /> : <Copy size={13} />} {ok ? "Kopyalandı" : "Özeti kopyala"}
-    </button>
+    </Button>
   );
 }
 
@@ -296,11 +294,10 @@ export default function QueryCost() {
           .filter(([id]) => id !== "kazanc" || d.savings.count > 0)
           .map(([id, label]) => (
           // Portal HashRouter kullandığı için href="#..." router'ı yanlış yere götürür: kaydırma ile git.
-          <button key={id} type="button"
-            onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" })}
-            className="rounded-full border border-edge px-3 py-1 text-sm text-ink-2 hover:border-accent hover:text-accent">
+          <Button variant="secondary" className="rounded-full hover:border-accent hover:text-accent" key={id}
+            onClick={() => document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" })}>
             {label}
-          </button>
+          </Button>
         ))}
       </nav>
 
@@ -614,9 +611,9 @@ export default function QueryCost() {
             </Panel>
             )}
             {cwDash.length > 12 && (
-              <button type="button" onClick={() => setAllDash((v) => !v)} className="w-fit text-sm font-medium text-accent">
+              <TextButton onClick={() => setAllDash((v) => !v)}>
                 {allDash ? "Daha az göster" : `${cwDash.length - 12} dashboard daha`}
-              </button>
+              </TextButton>
             )}
             <Panel className="flex flex-col gap-2 p-4 text-base">
               <b className="font-semibold">Dashboard tarafında maliyeti düşüren üç değişiklik</b>
@@ -692,9 +689,9 @@ export default function QueryCost() {
             </Panel>
             )}
             {metricRules.length > 12 && (
-              <button type="button" onClick={() => setAllRules((v) => !v)} className="w-fit text-sm font-medium text-accent">
+              <TextButton onClick={() => setAllRules((v) => !v)}>
                 {allRules ? "Daha az göster" : `${metricRules.length - 12} kural daha`}
-              </button>
+              </TextButton>
             )}
           </>
         )}
@@ -723,7 +720,7 @@ function LogRuleRow({ r }: { r: CostRule }) {
           </td>
           <td className={tdn}>
             {l.groups.length > 0
-              ? <button type="button" onClick={() => setOpen((v) => !v)} className="font-mono text-accent">{l.groups.length}</button>
+              ? <TextButton className="font-mono" onClick={() => setOpen((v) => !v)}>{l.groups.length}</TextButton>
               : "—"}
           </td>
           <td className={tdn}>{fmtNum(r.evals_month)}</td>

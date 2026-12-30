@@ -10,8 +10,7 @@ import Investigate, { GuideNote, type GuideItem } from "../components/Investigat
 import AgentPanel from "../components/AgentPanel";
 import { RunbookPanel } from "../components/Runbook";
 import FixPanel from "../components/FixPanel";
-import { Code, Empty, ErrorBox, Loading, PageHeader, Panel, Pill, Section, Severity, Stat, td, tdn, th, thr } from "../components/ui";
-
+import { Code, Empty, ErrorBox, Loading, PageHeader, Panel, Pill, Section, Severity, Stat, TextButton, td, tdn, th, thr } from "../components/ui";
 const LEVEL_TONE = { crit: "crit", warn: "warn", info: "mute" } as const;
 
 function EpisodeGuide({ org, uid, ep }: { org: string; uid: string; ep: Episode }) {
@@ -123,13 +122,13 @@ export default function RuleDetail() {
                       <td className={td + " max-w-[320px] font-mono text-xs break-words text-ink-2"}>{e.series}</td>
                       <td className={td + " max-w-[220px] font-mono text-xs break-words text-ink-2"}>{e.value || "—"}</td>
                       <td className={td + " whitespace-nowrap text-right"}>
-                        <button type="button" className="inline-flex items-center gap-1 text-sm font-medium text-accent" onClick={() => setOpen(open === e.start ? null : e.start)} data-audit="Tetiklenmeyi incele">
+                        <TextButton onClick={() => setOpen(open === e.start ? null : e.start)} data-audit="Tetiklenmeyi incele">
                           <Search size={13} /> İncele
-                        </button>
-                        <button type="button" className="ml-3 inline-flex items-center gap-1 text-sm font-medium text-accent"
+                        </TextButton>
+                        <TextButton className="ml-3"
                           onClick={() => { setFocus(e); document.getElementById("agent")?.scrollIntoView({ behavior: "smooth" }); }}>
                           <Sparkles size={13} /> Agent'a sor
-                        </button>
+                        </TextButton>
                       </td>
                     </tr>
                     {open === e.start && (

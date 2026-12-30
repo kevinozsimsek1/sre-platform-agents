@@ -2,8 +2,7 @@ import { useState } from "react";
 import { Check, Copy, ExternalLink, Terminal } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { api } from "../lib/api";
-import { Panel } from "./ui";
-
+import { Panel, TextButton } from "./ui";
 export type GuideLink = { label: string; url: string; kind: "grafana" | "aws" | string };
 export type GuideItem = { title: string; why: string; links: GuideLink[]; commands: string[] };
 
@@ -13,16 +12,14 @@ export function CopyLine({ cmd }: { cmd: string }) {
     <div className="flex items-start gap-2 rounded-md bg-edge-soft px-2.5 py-1.5">
       <Terminal size={13} className="mt-1 shrink-0 text-ink-3" />
       <code className="min-w-0 flex-1 overflow-x-auto font-mono text-xs whitespace-pre">{cmd}</code>
-      <button
-        type="button"
+      <TextButton tone="muted" className="shrink-0"
         aria-label="Komutu kopyala"
-        className="shrink-0 text-ink-3 hover:text-ink"
         onClick={() => {
           navigator.clipboard?.writeText(cmd).then(() => { setOk(true); setTimeout(() => setOk(false), 1200); }).catch(() => {});
         }}
       >
         {ok ? <Check size={14} /> : <Copy size={14} />}
-      </button>
+      </TextButton>
     </div>
   );
 }

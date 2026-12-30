@@ -5,8 +5,7 @@ import { api, del, put } from "../lib/api";
 import type { SloService } from "../lib/types";
 import { fmtNum, fmtPct } from "../lib/format";
 import { STATUS, SourcePill, TargetText } from "./Slo";
-import { ErrorBox, Loading, Panel, Pill, td, tdn, th, thr } from "../components/ui";
-
+import { Button, ErrorBox, Loading, Panel, Pill, TextButton, td, tdn, th, thr } from "../components/ui";
 type Def = { availability: number; latency_ms: number; latency_target: number };
 type Resp = { default: Def; defined: Record<string, unknown>; window_days: number; min_requests: number; services: SloService[] };
 type Form = { latency_ms: number; latency_target: number; availability: number; owner: string; note: string };
@@ -55,19 +54,18 @@ function Editor({ s, onDone }: { s: SloService; onDone: () => void }) {
         </label>
       </div>
       <div className="flex flex-wrap items-center gap-2">
-        <button type="button" onClick={() => save.mutate()} disabled={save.isPending} className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60">Kaydet</button>
+        <Button variant="primary" onClick={() => save.mutate()} disabled={save.isPending}>Kaydet</Button>
         {g?.latency_ms != null && (
-          <button type="button" onClick={() => setF({ ...f, latency_ms: g.latency_ms!, latency_target: +((g.latency_target ?? 0.99) * 100).toFixed(1), availability: +((g.availability ?? t.availability) * 100).toFixed(2) })}
-            className="inline-flex items-center gap-1.5 rounded-md border border-edge px-3 py-1.5 text-sm text-ink-2 hover:text-ink">
+          <Button variant="secondary" onClick={() => setF({ ...f, latency_ms: g.latency_ms!, latency_target: +((g.latency_target ?? 0.99) * 100).toFixed(1), availability: +((g.availability ?? t.availability) * 100).toFixed(2) })}>
             <Wand2 size={13} /> Öneriyi doldur
-          </button>
+          </Button>
         )}
         {t.source === "tanımlı" && (
-          <button type="button" onClick={() => reset.mutate()} disabled={reset.isPending} className="inline-flex items-center gap-1.5 rounded-md border border-edge px-3 py-1.5 text-sm text-ink-2 hover:text-ink">
+          <Button variant="secondary" onClick={() => reset.mutate()} disabled={reset.isPending}>
             <RotateCcw size={13} /> Varsayılana dön
-          </button>
+          </Button>
         )}
-        <button type="button" onClick={onDone} className="px-2 py-1.5 text-sm text-ink-3 hover:text-ink">Vazgeç</button>
+        <Button variant="ghost" className="px-2" onClick={onDone}>Vazgeç</Button>
         {(save.error || reset.error) && <span className="text-sm text-crit">{((save.error || reset.error) as Error).message}</span>}
       </div>
     </div>
@@ -89,14 +87,14 @@ function DefaultEditor({ d }: { d: Def }) {
           <h3 className="font-semibold">Varsayılan hedef</h3>
           <p className="text-sm text-ink-2">Özel hedefi olmayan bütün servisler bununla ölçülür: <b className="font-medium text-ink"><TargetText t={d} /></b></p>
         </div>
-        {!edit && <button type="button" onClick={() => setEdit(true)} className="inline-flex items-center gap-1.5 rounded-md border border-edge px-3 py-1.5 text-sm text-ink-2 hover:text-ink"><Pencil size={13} /> Değiştir</button>}
+        {!edit && <Button variant="secondary" onClick={() => setEdit(true)}><Pencil size={13} /> Değiştir</Button>}
       </div>
       {edit && (
         <div className="flex flex-col gap-3 rounded-md bg-canvas p-4">
           <Fields f={f} set={setF} />
           <div className="flex items-center gap-2">
-            <button type="button" onClick={() => save.mutate()} disabled={save.isPending} className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60">Kaydet</button>
-            <button type="button" onClick={() => setEdit(false)} className="px-2 py-1.5 text-sm text-ink-3 hover:text-ink">Vazgeç</button>
+            <Button variant="primary" onClick={() => save.mutate()} disabled={save.isPending}>Kaydet</Button>
+            <Button variant="ghost" className="px-2" onClick={() => setEdit(false)}>Vazgeç</Button>
             {save.error && <span className="text-sm text-crit">{(save.error as Error).message}</span>}
           </div>
         </div>
@@ -151,9 +149,9 @@ export default function AdminTargets() {
                       ) : <span className="text-ink-3">yeterli veri yok</span>}
                     </td>
                     <td className={td + " text-right"}>
-                      <button type="button" onClick={() => setOpen(open === s.service ? null : s.service)} className="inline-flex items-center gap-1 text-sm font-medium text-accent">
+                      <TextButton onClick={() => setOpen(open === s.service ? null : s.service)}>
                         <Pencil size={13} /> Düzenle
-                      </button>
+                      </TextButton>
                     </td>
                   </tr>
                   {open === s.service && <tr><td colSpan={6} className="px-3 pb-3"><Editor s={s} onDone={() => setOpen(null)} /></td></tr>}

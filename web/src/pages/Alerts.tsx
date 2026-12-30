@@ -6,8 +6,7 @@ import { api } from "../lib/api";
 import type { Summary } from "../lib/types";
 import { fmtDate, fmtNum, ago } from "../lib/format";
 import BarChart from "../components/BarChart";
-import { Empty, ErrorBox, FINDING, FindingPill, Freshness, Loading, PageHeader, Panel, Pill, Section, Severity, Stat, td, tdn, th, thr } from "../components/ui";
-
+import { Empty, ErrorBox, FINDING, FindingPill, Freshness, Loading, PageHeader, Panel, Pill, Section, Severity, Stat, TextButton, td, tdn, th, thr } from "../components/ui";
 const LEVEL = { crit: { tone: "crit", label: "Kritik" }, warn: { tone: "warn", label: "Uyarı" }, info: { tone: "mute", label: "Bilgi" } } as const;
 
 export default function Alerts() {
@@ -63,9 +62,9 @@ export default function Alerts() {
       </div>
 
       <Section title="Önce düzeltilecekler" aside={
-        <button type="button" className="text-accent" onClick={() => setShowAll((v) => !v)}>
+        <TextButton onClick={() => setShowAll((v) => !v)}>
           {showAll ? "Sadece önemlileri göster" : `Tüm bulgular (${d.findings.length})`}
-        </button>
+        </TextButton>
       }>
         {findings.length === 0 ? <Empty>Bu dönemde dikkat gerektiren bir bulgu yok.</Empty> : (
           <Panel className="divide-y divide-edge-soft">

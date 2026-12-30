@@ -3,7 +3,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { LockKeyhole, LogOut, Search } from "lucide-react";
 import { api, post } from "../lib/api";
 import { fmtFull } from "../lib/format";
-import { Empty, ErrorBox, Loading, PageHeader, Panel, Pill, Stat, td, th, type Tone } from "../components/ui";
+import { Button, Empty, ErrorBox, Loading, PageHeader, Panel, Pill, Stat, td, th, type Tone } from "../components/ui";
 import AdminTargets from "./AdminTargets";
 
 type Me = { admin: boolean; configured: boolean; user: string };
@@ -60,7 +60,7 @@ function Login() {
         <label className="flex flex-col gap-1 text-sm">Kullanıcı adı<input id="admin-u" name="u" autoComplete="username" defaultValue="root" className="rounded-md border border-edge bg-canvas px-3 py-2 text-sm" /></label>
         <label className="flex flex-col gap-1 text-sm">Şifre<input id="admin-p" name="p" type="password" autoComplete="current-password" className="rounded-md border border-edge bg-canvas px-3 py-2 text-sm" /></label>
         {m.error && <p className="text-sm text-crit">{(m.error as Error).message}</p>}
-        <button type="submit" disabled={m.isPending} className="rounded-md bg-accent px-3 py-2 text-sm font-medium text-white disabled:opacity-60">Giriş yap</button>
+        <Button variant="primary" type="submit" disabled={m.isPending}>Giriş yap</Button>
       </form>
     </Panel>
   );
@@ -81,7 +81,7 @@ function Logs() {
   return (
     <>
       <PageHeader eyebrow="Sadece yönetici" title="Yönetim"
-        actions={<button type="button" onClick={() => logout.mutate()} className="inline-flex items-center gap-1.5 rounded-md border border-edge bg-panel px-2.5 py-1 text-sm text-ink-2 hover:text-ink"><LogOut size={13} /> Çıkış</button>}>
+        actions={<Button variant="secondary" onClick={() => logout.mutate()}><LogOut size={13} /> Çıkış</Button>}>
         <div className="flex gap-1 rounded-md bg-edge-soft p-1 w-fit" role="tablist">
           {([["audit", "Denetim kaydı"], ["targets", "Servis hedefleri"]] as const).map(([k, l]) => (
             <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
@@ -106,9 +106,9 @@ function Logs() {
 
           <div className="flex flex-wrap gap-2">
             {logs.data!.people.map((p) => (
-              <button key={p.name} type="button" onClick={() => setQ(p.name.split(" · ")[0])} className="rounded-md border border-edge bg-panel px-2.5 py-1 text-sm text-ink-2 hover:text-ink">
+              <Button variant="secondary" key={p.name} onClick={() => setQ(p.name.split(" · ")[0])}>
                 {p.name} <span className="font-mono text-ink-3">{p.events}</span>
-              </button>
+              </Button>
             ))}
           </div>
 

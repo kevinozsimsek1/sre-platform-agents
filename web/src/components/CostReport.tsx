@@ -2,6 +2,7 @@ import { useState } from "react";
 import { FileDown } from "lucide-react";
 import type { QueryCost } from "../lib/types";
 import { fmtDate, fmtDateTime, fmtFull, fmtNum } from "../lib/format";
+import { Button, TextButton } from "./ui";
 
 const usd = (n: number | null | undefined) =>
   n == null ? "—" : `$${n.toLocaleString("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
@@ -277,10 +278,9 @@ export default function CostReport({ d }: { d: QueryCost }) {
 
   return (
     <span className="relative inline-flex flex-col items-end gap-0.5">
-      <button type="button" onClick={() => setPanel((v) => !v)} aria-expanded={panel}
-        className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-white">
+      <Button variant="primary" onClick={() => setPanel((v) => !v)} aria-expanded={panel}>
         <FileDown size={13} /> Rapor indir (PDF)
-      </button>
+      </Button>
       {panel && (
         <span role="dialog" aria-label="Rapor bölümleri"
           className="absolute top-9 right-0 z-30 flex w-[min(20rem,calc(100vw-2.5rem))] flex-col gap-2 rounded-lg border border-edge bg-panel p-3 text-left shadow-xl">
@@ -292,12 +292,11 @@ export default function CostReport({ d }: { d: QueryCost }) {
             </label>
           ))}
           <span className="flex items-center gap-2 pt-1">
-            <button type="button" onClick={download} disabled={busy || pick.size === 0}
-              className="inline-flex items-center gap-1.5 rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60">
+            <Button variant="primary" onClick={download} disabled={busy || pick.size === 0}>
               <FileDown size={13} /> {busy ? "Hazırlanıyor" : "İndir"}
-            </button>
-            <button type="button" onClick={() => setPick(new Set(SECTIONS.map((y) => y.id)))} className="text-sm text-accent">Hepsi</button>
-            <button type="button" onClick={() => setPanel(false)} className="ml-auto text-sm text-ink-3">Kapat</button>
+            </Button>
+            <TextButton onClick={() => setPick(new Set(SECTIONS.map((y) => y.id)))}>Hepsi</TextButton>
+            <TextButton tone="muted" className="ml-auto" onClick={() => setPanel(false)}>Kapat</TextButton>
           </span>
           {err && <span className="text-xs text-crit">{err}</span>}
         </span>

@@ -2,8 +2,7 @@ import { useState } from "react";
 import { AlertTriangle, Check, ChevronDown, Link2, X } from "lucide-react";
 import type { AgentReport, Evidence, Hypothesis } from "../lib/types";
 import { fmtDateTime } from "../lib/format";
-import { Info, Pill, type Tone } from "./ui";
-
+import { Button, Info, Pill, TextButton, type Tone } from "./ui";
 const KLASS: Record<Evidence["klass"], { label: string; tone: Tone; hint: string }> = {
   observed: { label: "ölçüldü", tone: "good", hint: "Portalın kendi ölçtüğü olgu; kaynağı gösterilebilir." },
   declared: { label: "beyan", tone: "mute", hint: "İnsanın yazdığı açıklama. Doğru olmak zorunda değil." },
@@ -184,25 +183,21 @@ export default function AgentReportView({ report, evidence, onVerdict, verdictBu
           </p>
           {!wrong ? (
             <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
+              <Button variant="good"
                 disabled={verdictBusy || !report.reading}
                 onClick={() => onVerdict(true, "")}
                 title={report.reading ? "Okumayı onayla ve hafızaya yaz" : "Agent bir okuma üretmemiş"}
-                className="inline-flex items-center gap-1.5 rounded-md bg-good px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
                 data-audit="Agent raporu: doğru"
               >
                 <Check size={14} /> Doğru
-              </button>
-              <button
-                type="button"
+              </Button>
+              <Button variant="secondary"
                 disabled={verdictBusy}
                 onClick={() => setWrong(true)}
-                className="inline-flex items-center gap-1.5 rounded-md border border-edge px-3 py-1.5 text-sm text-ink-2 hover:text-ink disabled:opacity-60"
                 data-audit="Agent raporu: yanlış"
               >
                 <X size={14} /> Hayır, asıl sebep…
-              </button>
+              </Button>
             </div>
           ) : (
             <div className="flex flex-col gap-2">
@@ -217,18 +212,16 @@ export default function AgentReportView({ report, evidence, onVerdict, verdictBu
                 className="w-full resize-y rounded-md border border-edge bg-canvas px-3 py-2 text-sm placeholder:text-ink-3"
               />
               <div className="flex flex-wrap items-center gap-2">
-                <button
-                  type="button"
+                <Button variant="primary"
                   disabled={verdictBusy || !cause.trim()}
                   onClick={() => onVerdict(false, cause.trim())}
-                  className="rounded-md bg-accent px-3 py-1.5 text-sm font-medium text-white disabled:opacity-60"
                   data-audit="Agent raporu: asıl sebep yazıldı"
                 >
                   Kaydet
-                </button>
-                <button type="button" onClick={() => { setWrong(false); setCause(""); }} className="text-sm text-ink-3 hover:text-ink">
+                </Button>
+                <TextButton tone="muted" onClick={() => { setWrong(false); setCause(""); }}>
                   Vazgeç
-                </button>
+                </TextButton>
               </div>
             </div>
           )}
